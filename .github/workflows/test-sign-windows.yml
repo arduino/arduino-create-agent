@@ -1,0 +1,163 @@
+name: Test Windows Sign
+
+# Builds and signs only the Windows installer, the same way release.yml does,
+# without creating a release or uploading anything to S3.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/test-sign-windows.yml"
+
+permissions:
+  contents: read
+
+env:
+  # As defined by the Taskfile's PROJECT_NAME variable
+  PROJECT_NAME: arduino-cloud-agent
+  GO_VERSION: "1.23"
+  VERSION: 0.0.0-test.${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    strategy:
+      matrix:
+        arch: [amd64, 386]
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      CGO_ENABLED: 0
+
+    steps:
+      - name: Set env vars
+        run: echo $(go env GOPATH)/bin >> $GITHUB_PATH
+
+      - name: Disable EOL conversions
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install Taskfile
+        uses: arduino/setup-task@v2
+        with:
+          version: "3.x"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+        # the manifest is required by windows GUI apps, otherwise the binary will crash with: "Unable to create main window: TTM_ADDTOOL failed" (for reference https://github.com/lxn/walk/issues/28)
+      - name: Download tool to embed manifest in win binary
+        run: go install github.com/akavel/rsrc@latest
+
+      - name: Build the Agent for win ${{ matrix.arch }}
+        env:
+          GOARCH: ${{ matrix.arch }}
+        run: task go:build-win
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PROJECT_NAME }}-windows-${{ matrix.arch }}
+          path: ${{ env.PROJECT_NAME }}.exe
+          if-no-files-found: error
+
+  # Generate the installer with installbuilder
+  package:
+    needs: build
+    runs-on: ubuntu-22.04
+
+    env:
+      INSTALLBUILDER_PATH: "/opt/installbuilder-23.11.0/bin/builder"
+
+    strategy:
+      matrix:
+        arch: [amd64, 386]
+
+    container:
+      image: floydpink/ubuntu-install-builder:23.11.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: "bcmi-labs/arduino-create-agent-installer" # the repo which contains install.xml
+          token: ${{ secrets.ARDUINO_CREATE_AGENT_CI_PAT }}
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.PROJECT_NAME }}-windows-${{ matrix.arch }}
+          path: artifacts/windows/ # path expected by installbuilder
+
+      - name: Rename executable to Arduino_Cloud_Agent
+        run: mv -v artifacts/windows/${{ env.PROJECT_NAME }}.exe artifacts/windows/Arduino_Cloud_Agent.exe
+
+      - name: Save InstallBuilder license to file
+        run: echo "${{ secrets.INSTALLER_LICENSE }}" > /tmp/license.xml
+
+      - name: Launch Bitrock installbuilder
+        run: ${{ env.INSTALLBUILDER_PATH }} build installer.xml windows --verbose --license /tmp/license.xml --setvars project.outputDirectory=$PWD project.version=${{ env.VERSION }} workspace=$PWD realname=Arduino_Cloud_Agent architecture=${{ matrix.arch }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArduinoCloudAgent-windows-${{ matrix.arch }}
+          path: ArduinoCloudAgent-${{ env.VERSION }}-windows-${{ matrix.arch }}-installer.exe
+          if-no-files-found: error
+
+  # Sign the installer exactly like the sign-windows job in release.yml
+  sign:
+    needs: package
+    runs-on: [self-hosted, windows-sign-qualcomm]
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      INSTALLER_CERT_WINDOWS_CER: "/tmp/cert.cer"
+      # job-level env can't read the env context, so VERSION is spelled out again here
+      INSTALLER_FILE: ArduinoCloudAgent-0.0.0-test.${{ github.run_number }}-windows-${{ matrix.arch }}-installer.exe
+      # We are hardcoding the path for signtool because is not present on the windows PATH env var by default.
+      # Keep in mind that this path could change when upgrading to a new runner version
+      SIGNTOOL_PATH: "C:/Program Files (x86)/Windows Kits/10/bin/10.0.19041.0/x86/signtool.exe"
+
+    strategy:
+      matrix:
+        arch: [amd64, 386]
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ArduinoCloudAgent-windows-${{ matrix.arch }}
+
+      - name: Save Win signing certificate to file
+        run: echo "${{ secrets.INSTALLER_CERT_WINDOWS_CER_Q }}" | base64 --decode > ${{ env.INSTALLER_CERT_WINDOWS_CER}}
+
+      - name: Sign EXE
+        env:
+          CERT_PASSWORD: ${{ secrets.INSTALLER_CERT_WINDOWS_PASSWORD_Q }}
+          CONTAINER_NAME: ${{ secrets.INSTALLER_CERT_WINDOWS_CONTAINER_Q }}
+          # https://stackoverflow.com/questions/17927895/automate-extended-validation-ev-code-signing-with-safenet-etoken
+        run: |
+          "${{ env.SIGNTOOL_PATH }}" sign -d "Arduino Cloud Agent" -f ${{ env.INSTALLER_CERT_WINDOWS_CER}} -csp "eToken Base Cryptographic Provider" -k "[{{${{ env.CERT_PASSWORD }}}}]=${{ env.CONTAINER_NAME }}" -fd sha256 -tr http://timestamp.digicert.com -td SHA256 -v "${{ env.INSTALLER_FILE }}"
+
+      - name: Verify signature
+        run: |
+          "${{ env.SIGNTOOL_PATH }}" verify -pa -v "${{ env.INSTALLER_FILE }}"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: ArduinoCloudAgent-windows-${{ matrix.arch }}-signed
+          path: ${{ env.INSTALLER_FILE }}
