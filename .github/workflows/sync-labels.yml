@@ -116,7 +116,7 @@ jobs:
           merge-multiple: true
 
       - name: Remove unneeded artifact
-        uses: geekyeggo/delete-artifact@v5
+        uses: geekyeggo/delete-artifact@v6
         with:
           name: ${{ env.CONFIGURATIONS_ARTIFACT }}
 
