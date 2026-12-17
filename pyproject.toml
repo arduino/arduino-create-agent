@@ -6,7 +6,7 @@ authors = ["Umberto Baldi <u.baldi@arduino.cc>", "Maurizio Branca <m.branca@ardu
 license = "GPLv2"
 
 [tool.poetry.dependencies]
-python = "^3.9"
+python = "~3.15.2"
 psutil = "^5.8.0"
 pytest = "^6.2.2"
 requests = "^2.25.1"
