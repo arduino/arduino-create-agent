@@ -5,7 +5,7 @@ go 1.23.0
 require (
 	fyne.io/systray v1.10.0
 	github.com/ProtonMail/go-crypto v1.1.0-alpha.5-proton
-	github.com/arduino/go-paths-helper v1.12.1
+	github.com/arduino/go-paths-helper v1.14.0
 	github.com/arduino/go-serial-utils v0.1.2
 	github.com/arduino/pluggable-discovery-protocol-handler/v2 v2.2.1
 	github.com/blang/semver v3.5.1+incompatible
@@ -23,7 +23,7 @@ require (
 	github.com/xrash/smetrics v0.0.0-20170218160415-a3153f7040e9
 	go.bug.st/serial v1.6.4
 	goa.design/goa/v3 v3.16.1
-	golang.org/x/sys v0.23.0
+	golang.org/x/sys v0.32.0
 	gopkg.in/inconshreveable/go-update.v0 v0.0.0-20150814200126-d8b0b1d421aa
 )
 
