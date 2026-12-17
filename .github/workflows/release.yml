@@ -69,7 +69,7 @@ jobs:
         run: git config --global core.autocrlf false
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Go
         uses: actions/setup-go@v7
@@ -186,7 +186,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: "bcmi-labs/arduino-create-agent-installer" # the repo which contains the bundle structure and icons
           token: ${{ secrets.ARDUINO_CREATE_AGENT_CI_PAT }}
@@ -291,7 +291,7 @@ jobs:
             "${{ env.KEYCHAIN }}"
 
       - name: Install gon for code signing
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: darkvertex/gon #this fork has support for --deep notarization
           path: ${{ env.GON_PATH }}
@@ -423,7 +423,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: "bcmi-labs/arduino-create-agent-installer" # the repo which contains install.xml
           token: ${{ secrets.ARDUINO_CREATE_AGENT_CI_PAT }}
@@ -516,7 +516,7 @@ jobs:
     runs-on: macos-13
     steps:
       - name: Checkout repo with icons/background
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: "bcmi-labs/arduino-create-agent-installer" # the repo which contains the icons/background
           token: ${{ secrets.ARDUINO_CREATE_AGENT_CI_PAT }}
@@ -611,7 +611,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # fetch all history for the create changelog step to work properly
 
