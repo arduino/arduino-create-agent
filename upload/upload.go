@@ -64,13 +64,13 @@ func PartiallyResolve(board, file, platformPath, commandline string, extra Extra
 }
 
 func fixupPort(port, commandline string) string {
-	commandline = strings.Replace(commandline, "{serial.port}", port, -1)
-	commandline = strings.Replace(commandline, "{serial.port.file}", filepath.Base(port), -1)
+	commandline = strings.ReplaceAll(commandline, "{serial.port}", port)
+	commandline = strings.ReplaceAll(commandline, "{serial.port.file}", filepath.Base(port))
 	ports, err := enumerator.GetDetailedPortsList()
 	if err == nil {
 		for _, p := range ports {
 			if p.Name == port {
-				commandline = strings.Replace(commandline, "{serial.port.iserial}", p.SerialNumber, -1)
+				commandline = strings.ReplaceAll(commandline, "{serial.port.iserial}", p.SerialNumber)
 			}
 		}
 	}
@@ -129,10 +129,10 @@ func reset(port string, wait bool, l Logger) (string, error) {
 // through the Logger
 func program(binary string, args []string, l Logger) error {
 	// remove quotes form binary command and args
-	binary = strings.Replace(binary, "\"", "", -1)
+	binary = strings.ReplaceAll(binary, "\"", "")
 
 	for i := range args {
-		args[i] = strings.Replace(args[i], "\"", "", -1)
+		args[i] = strings.ReplaceAll(args[i], "\"", "")
 	}
 
 	// find extension
@@ -178,11 +178,17 @@ func program(binary string, args []string, l Logger) error {
 		for stdoutCopy.Scan() {
 			info(l, stdoutCopy.Text())
 		}
+		if err := stdoutCopy.Err(); err != nil {
+			info(l, err)
+		}
 	}()
 
 	go func() {
 		for stderrCopy.Scan() {
 			info(l, stderrCopy.Text())
+		}
+		if err := stderrCopy.Err(); err != nil {
+			info(l, err)
 		}
 	}()
 

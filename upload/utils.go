@@ -21,12 +21,6 @@ type Logger interface {
 	Info(args ...interface{})
 }
 
-func debug(l Logger, args ...interface{}) {
-	if l != nil {
-		l.Debug(args...)
-	}
-}
-
 func info(l Logger, args ...interface{}) {
 	if l != nil {
 		l.Info(args...)
