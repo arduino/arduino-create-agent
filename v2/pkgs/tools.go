@@ -165,6 +165,14 @@ func (t *Tools) Installed(ctx context.Context) (tools.ToolCollection, error) {
 // Install crawles the Index folder, downloads the specified tool, extracts the archive in the Tools Folder.
 // It checks for the Signature specified in the package index.
 func (t *Tools) Install(ctx context.Context, payload *tools.ToolPayload) (*tools.Operation, error) {
+	t.mutex.RLock()
+	behaviour := t.behaviour
+	t.mutex.RUnlock()
+	return t.InstallWithBehaviour(ctx, payload, behaviour)
+}
+
+// InstallWithBehaviour overrides the keep or replace policy for a single install.
+func (t *Tools) InstallWithBehaviour(ctx context.Context, payload *tools.ToolPayload, behaviour string) (*tools.Operation, error) {
 	path := filepath.Join(payload.Packager, payload.Name, payload.Version)
 
 	//if URL is defined and is signed we verify the signature and override the name, payload, version parameters
@@ -190,7 +198,7 @@ func (t *Tools) Install(ctx context.Context, payload *tools.ToolPayload) (*tools
 
 	key := correctTool.Name + "-" + correctTool.Version
 	// Check if it already exists
-	if t.behaviour == "keep" && pathExists(t.folder) {
+	if behaviour == "keep" && pathExists(t.folder) {
 		location, ok := t.getInstalledValue(key)
 		if ok && pathExists(location) {
 			// overwrite the default tool with this one
@@ -336,6 +344,8 @@ func (t *Tools) writeInstalled(path string) error {
 
 // SetBehaviour sets the download behaviour to either keep or replace
 func (t *Tools) SetBehaviour(behaviour string) {
+	t.mutex.Lock()
+	defer t.mutex.Unlock()
 	t.behaviour = behaviour
 }
 

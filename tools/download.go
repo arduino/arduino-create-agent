@@ -44,8 +44,7 @@ import (
 // if it already exists.
 func (t *Tools) Download(pack, name, version, behaviour string) error {
 
-	t.tools.SetBehaviour(behaviour)
-	_, err := t.tools.Install(context.Background(), &tools.ToolPayload{Name: name, Version: version, Packager: pack})
+	_, err := t.tools.InstallWithBehaviour(context.Background(), &tools.ToolPayload{Name: name, Version: version, Packager: pack}, behaviour)
 	if err != nil {
 		return err
 	}

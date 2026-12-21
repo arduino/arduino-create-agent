@@ -16,11 +16,15 @@
 package tools
 
 import (
+	"context"
 	"encoding/json"
+	"net/url"
+	"os"
 	"runtime"
 	"testing"
 	"time"
 
+	"github.com/arduino/arduino-create-agent/gen/tools"
 	"github.com/arduino/arduino-create-agent/globals"
 	"github.com/arduino/arduino-create-agent/index"
 	"github.com/arduino/arduino-create-agent/utilities"
@@ -161,6 +165,35 @@ func TestDownload(t *testing.T) {
 			require.True(t, ok)
 		})
 	}
+}
+
+func TestConcurrentDownloadBehaviour(t *testing.T) {
+	dir := paths.New(t.TempDir())
+	// The tool is installed, but the index has no download URL for a replacement.
+	data := []byte(`{"packages":[{"name":"test","tools":[{"name":"tool","version":"1.0.0"}]}]}`)
+	indexFile := dir.Join("index.json")
+	require.NoError(t, indexFile.WriteFile(data))
+	location := dir.Join("test", "tool", "1.0.0")
+	require.NoError(t, os.MkdirAll(location.String(), 0755))
+	installed, err := json.Marshal(map[string]string{"tool-1.0.0": location.String()})
+	require.NoError(t, err)
+	require.NoError(t, dir.Join("installed.json").WriteFile(installed))
+	resource := &index.Resource{IndexFile: *indexFile, LastRefresh: time.Now()}
+	testTools := New(dir, resource, func(string) {}, nil)
+
+	keep := make(chan error, 1)
+	go func() {
+		keep <- testTools.Download("test", "tool", "1.0.0", "keep")
+	}()
+	err = testTools.Download("test", "tool", "1.0.0", "replace")
+	require.NoError(t, <-keep)
+	require.ErrorAs(t, err, new(*url.Error))
+
+	// A per-download override must not change the default for Install.
+	testTools.tools.SetBehaviour("keep")
+	require.ErrorAs(t, testTools.Download("test", "tool", "1.0.0", "replace"), new(*url.Error))
+	_, err = testTools.tools.Install(context.Background(), &tools.ToolPayload{Packager: "test", Name: "tool", Version: "1.0.0"})
+	require.NoError(t, err)
 }
 
 func TestCorruptedInstalled(t *testing.T) {
