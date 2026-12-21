@@ -307,11 +307,12 @@ func loop() {
 	// turn off garbage collection
 	// this is dangerous, as u could overflow memory
 	//if *isGC {
-	if *gcType == "std" {
+	switch *gcType {
+	case "std":
 		log.Println("Garbage collection is on using Standard mode, meaning we just let Golang determine when to garbage collect.")
-	} else if *gcType == "max" {
+	case "max":
 		log.Println("Garbage collection is on for MAXIMUM real-time collecting on each send/recv from serial port. Higher CPU, but less stopping of the world to garbage collect since it is being done on a constant basis.")
-	} else {
+	default:
 		log.Println("Garbage collection is off. Memory use will grow unbounded. You WILL RUN OUT OF RAM unless you send in the gc command to manually force garbage collection. Lower CPU, but progressive memory footprint.")
 		debug.SetGCPercent(-1)
 	}

@@ -1,6 +1,6 @@
 module github.com/arduino/arduino-create-agent
 
-go 1.23.0
+go 1.27.4
 
 require (
 	fyne.io/systray v1.10.0
