@@ -16,7 +16,7 @@
 // Package design contains the API design for the Arduino Create Agent.
 package design
 
-import . "goa.design/goa/v3/dsl"
+import . "goa.design/goa/v3/dsl" //nolint:revive,staticcheck // dot import is the idiomatic way to use the Goa DSL
 
 var _ = API("arduino-create-agent", func() {
 	Title("Arduino Create Agent")

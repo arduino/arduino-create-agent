@@ -48,8 +48,8 @@ func Server(directory string, index *index.Resource, pubKey *rsa.PublicKey) http
 	toolssvr.Mount(mux, toolsServer)
 
 	// Mount middlewares
-	handler := middleware.Log(logAdapter)(mux)
-	handler = middleware.RequestID()(handler)
+	handler := middleware.Log(logAdapter)(mux) //nolint:staticcheck // deprecated in favor of OpenTelemetry, still working in Goa v3
+	handler = middleware.RequestID()(handler)  //nolint:staticcheck // deprecated in favor of OpenTelemetry, still working in Goa v3
 
 	return handler
 }

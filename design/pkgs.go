@@ -15,7 +15,7 @@
 
 package design
 
-import . "goa.design/goa/v3/dsl"
+import . "goa.design/goa/v3/dsl" //nolint:revive,staticcheck // dot import is the idiomatic way to use the Goa DSL
 
 var _ = Service("tools", func() {
 	Description("The tools service manages the available and installed tools")
