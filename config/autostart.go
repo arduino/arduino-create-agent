@@ -59,7 +59,9 @@ func InstallPlistFile() {
 			log.Infof("the autostart file %s already exists: nothing to do", launchdAgentPath)
 		} else {
 			log.Infof("the autostart file %s needs to be updated", launchdAgentPath)
-			removePlistFile()
+			if err := removePlistFile(); err != nil {
+				log.Error(err)
+			}
 			writeAndLoadPlistFile(launchdAgentPath)
 		}
 

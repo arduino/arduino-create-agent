@@ -118,7 +118,7 @@ func (u *logWriter) Write(p []byte) (n int, err error) {
 var loggerWs logWriter
 
 func homeHandler(c *gin.Context) {
-	homeTemplate.Execute(c.Writer, c.Request.Host)
+	_ = homeTemplate.Execute(c.Writer, c.Request.Host)
 }
 
 func launchSelfLater() {
@@ -140,7 +140,7 @@ func main() {
 		os.Exit(0)
 	}
 	// Check if certificates made with Agent <=1.2.7 needs to be moved over the new location
-	cert.MigrateCertificatesGeneratedWithOldAgentVersions(config.GetCertificatesDir())
+	_ = cert.MigrateCertificatesGeneratedWithOldAgentVersions(config.GetCertificatesDir())
 
 	// Launch main loop in a goroutine
 	go loop()

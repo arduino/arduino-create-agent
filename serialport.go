@@ -238,7 +238,7 @@ func (p *serport) writerNoBuf() {
 	msgstr := "Shutting down writer on " + p.portConf.Name
 	log.Println(msgstr)
 	h.broadcastSys <- []byte(msgstr)
-	p.portIo.Close()
+	_ = p.portIo.Close()
 	serialPorts.List()
 }
 
@@ -363,7 +363,7 @@ func (p *serport) Close() {
 	p.isClosing.Store(true)
 
 	p.bufferwatcher.Close()
-	p.portIo.Close()
+	_ = p.portIo.Close()
 	serialPorts.MarkPortAsClosed(p.portName)
 	serialPorts.List()
 }

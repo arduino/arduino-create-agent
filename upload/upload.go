@@ -105,7 +105,7 @@ var cmds = map[*exec.Cmd]bool{}
 func Kill() {
 	for cmd := range cmds {
 		if cmd.Process.Pid > 0 {
-			cmd.Process.Kill()
+			_ = cmd.Process.Kill()
 		}
 	}
 }

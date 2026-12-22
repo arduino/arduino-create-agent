@@ -53,7 +53,7 @@ func fetchInfo(updateAPIURL string) (*availableUpdateInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 
 	var res availableUpdateInfo
 	if err := json.NewDecoder(r).Decode(&res); err != nil {

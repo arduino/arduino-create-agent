@@ -79,7 +79,7 @@ func New(index *index.Resource, folder, behaviour string, verifySignaturePubKey 
 		mutex:                 sync.RWMutex{},
 		verifySignaturePubKey: verifySignaturePubKey,
 	}
-	t.readInstalled()
+	_ = t.readInstalled()
 	return t
 }
 
@@ -99,7 +99,9 @@ func (t *Tools) Available(_ context.Context) (res tools.ToolCollection, err erro
 	}
 
 	var index Index
-	json.Unmarshal(body, &index)
+	if err := json.Unmarshal(body, &index); err != nil {
+		return nil, err
+	}
 
 	for _, packager := range index.Packages {
 		for _, tool := range packager.Tools {
@@ -183,7 +185,9 @@ func (t *Tools) Install(ctx context.Context, payload *tools.ToolPayload) (*tools
 	}
 
 	var index Index
-	json.Unmarshal(body, &index)
+	if err := json.Unmarshal(body, &index); err != nil {
+		return nil, err
+	}
 
 	correctTool, correctSystem, found := FindTool(payload.Packager, payload.Name, payload.Version, index)
 	path = filepath.Join(payload.Packager, correctTool.Name, correctTool.Version)
@@ -216,7 +220,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	var buffer bytes.Buffer
 
@@ -247,7 +251,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 
 	err = extract.Archive(ctx, &buffer, t.folder, rename(path))
 	if err != nil {
-		os.RemoveAll(safePath)
+		_ = os.RemoveAll(safePath)
 		return nil, err
 	}
 

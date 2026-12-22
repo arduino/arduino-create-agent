@@ -17,7 +17,6 @@ package pkgs_test
 
 import (
 	"context"
-	"os"
 	"runtime"
 	"strings"
 	"testing"
@@ -37,11 +36,7 @@ import (
 // This test depends on the internet so it could fail unexpectedly
 func TestTools(t *testing.T) {
 	// Initialize indexes with a temp folder
-	tmp, err := os.MkdirTemp("", "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(tmp)
+	tmp := t.TempDir()
 
 	indexURL := "https://downloads.arduino.cc/packages/package_index.json"
 	// Instantiate Index

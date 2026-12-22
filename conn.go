@@ -220,19 +220,19 @@ func wsHandler() *WsServer {
 		log.Fatal(err)
 	}
 
-	server.On("connection", func(so socketio.Socket) {
+	_ = server.On("connection", func(so socketio.Socket) {
 		c := &connection{send: make(chan []byte, 256*10), ws: so}
 		h.register <- c
-		so.On("command", func(message string) {
+		_ = so.On("command", func(message string) {
 			h.broadcast <- []byte(message)
 		})
 
-		so.On("disconnection", func() {
+		_ = so.On("disconnection", func() {
 			h.unregister <- c
 		})
 		go c.writer()
 	})
-	server.On("error", func(so socketio.Socket, err error) {
+	_ = server.On("error", func(_ socketio.Socket, err error) {
 		log.Println("error:", err)
 	})
 

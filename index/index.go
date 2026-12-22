@@ -86,7 +86,7 @@ func (ir *Resource) DownloadAndVerify() error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Read the index body
 	body, err := io.ReadAll(resp.Body)
@@ -99,7 +99,7 @@ func (ir *Resource) DownloadAndVerify() error {
 	if err != nil {
 		return err
 	}
-	defer signature.Body.Close()
+	defer func() { _ = signature.Body.Close() }()
 
 	// Read the signature body
 	signatureBody, err := io.ReadAll(signature.Body)
@@ -113,8 +113,12 @@ func (ir *Resource) DownloadAndVerify() error {
 	}
 
 	// we overwrite the files if the signature is valid
-	ir.IndexFile.WriteFile(body)
-	ir.IndexSignature.WriteFile(signatureBody)
+	if err := ir.IndexFile.WriteFile(body); err != nil {
+		return err
+	}
+	if err := ir.IndexSignature.WriteFile(signatureBody); err != nil {
+		return err
+	}
 
 	ir.LastRefresh = time.Now()
 

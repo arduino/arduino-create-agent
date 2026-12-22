@@ -122,7 +122,9 @@ type Updater struct {
 
 // BackgroundRun starts the update check and apply cycle.
 func (u *Updater) BackgroundRun() error {
-	os.MkdirAll(u.getExecRelativeDir(u.Dir), 0777)
+	if err := os.MkdirAll(u.getExecRelativeDir(u.Dir), 0777); err != nil {
+		return err
+	}
 	if err := up.CanUpdate(); err != nil {
 		log.Println(err)
 		return err
@@ -162,7 +164,7 @@ func (u *Updater) fetchBin() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	buf := new(bytes.Buffer)
 	gz, err := gzip.NewReader(r)
 	if err != nil {
@@ -193,7 +195,7 @@ func (u *Updater) update() error {
 	if err != nil {
 		return err
 	}
-	defer old.Close()
+	defer func() { _ = old.Close() }()
 
 	infoURL := u.UpdateURL + u.CmdName + "/" + plat + ".json"
 	info, err := fetchInfo(infoURL)
@@ -218,7 +220,7 @@ func (u *Updater) update() error {
 
 	// close the old binary before installing because on windows
 	// it can't be renamed if a handle to the file is still open
-	old.Close()
+	_ = old.Close()
 
 	up.TargetPath = path
 	err, errRecover := up.FromStream(bytes.NewBuffer(bin))

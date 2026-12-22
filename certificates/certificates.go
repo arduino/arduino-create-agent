@@ -183,8 +183,14 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(keyOut, pemBlockForKey(caKey))
-		keyOut.Close()
+		if err := pem.Encode(keyOut, pemBlockForKey(caKey)); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := keyOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", keyOutPath)
 	}
 
@@ -204,14 +210,23 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(caCertOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes})
-		caCertOut.Close()
+		if err := pem.Encode(caCertOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes}); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := caCertOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", caCertOutPath)
 	}
 
 	{
 		caCertPath := certsDir.Join("ca.cert.cer")
-		caCertPath.WriteFile(derBytes)
+		if err := caCertPath.WriteFile(derBytes); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", caCertPath)
 	}
 
@@ -229,8 +244,14 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(keyOut, pemBlockForKey(key))
-		keyOut.Close()
+		if err := pem.Encode(keyOut, pemBlockForKey(key)); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := keyOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", keyOutPath)
 	}
 
@@ -250,26 +271,35 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes})
-		certOut.Close()
+		if err := pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes}); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := certOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", certOutPath)
 	}
 
 	{
 		certPath := certsDir.Join("cert.cer")
-		certPath.WriteFile(derBytes)
+		if err := certPath.WriteFile(derBytes); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", certPath)
 	}
 }
 
 // DeleteCertificates will delete the certificates
 func DeleteCertificates(certDir *paths.Path) {
-	certDir.Join("ca.key.pem").Remove()
-	certDir.Join("ca.cert.pem").Remove()
-	certDir.Join("ca.cert.cer").Remove()
-	certDir.Join("key.pem").Remove()
-	certDir.Join("cert.pem").Remove()
-	certDir.Join("cert.cer").Remove()
+	_ = certDir.Join("ca.key.pem").Remove()
+	_ = certDir.Join("ca.cert.pem").Remove()
+	_ = certDir.Join("ca.cert.cer").Remove()
+	_ = certDir.Join("key.pem").Remove()
+	_ = certDir.Join("cert.pem").Remove()
+	_ = certDir.Join("cert.cer").Remove()
 }
 
 // IsExpired checks if a certificate is expired or about to expire (less than 1 month)
