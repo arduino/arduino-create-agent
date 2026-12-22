@@ -83,7 +83,7 @@ var TestResolveData = []struct {
 
 func TestResolve(t *testing.T) {
 	for _, test := range TestResolveData {
-		result, _ := PartiallyResolve(test.Board, test.File, test.PlatformPath, test.CommandLine, test.Extra, mockTools{})
+		result, _ := PartiallyResolve(test.Board, test.File, test.PlatformPath, test.CommandLine, mockTools{})
 		if result != test.Result {
 			t.Error("expected " + test.Result + ", got " + result)
 			continue

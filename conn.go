@@ -162,7 +162,7 @@ func uploadHandler(pubKey *rsa.PublicKey) func(*gin.Context) {
 
 		go func() {
 			// Resolve commandline
-			commandline, err := upload.PartiallyResolve(data.Board, filePath, tmpdir, data.Commandline, data.Extra, Tools)
+			commandline, err := upload.PartiallyResolve(data.Board, filePath, tmpdir, data.Commandline, Tools)
 			if err != nil {
 				send(map[string]string{uploadStatusStr: "Error", "Msg": err.Error()})
 				return
