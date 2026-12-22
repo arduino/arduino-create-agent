@@ -26,6 +26,6 @@ func TellCommandNotToSpawnShell(_ *exec.Cmd) {
 }
 
 // MessageBox will open a dialog
-func MessageBox(title, text string) int {
+func MessageBox(_ /*title*/, _ /*text*/ string) int {
 	return 6
 }

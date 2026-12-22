@@ -27,7 +27,7 @@ import (
 )
 
 // InstallCertificate won't do anything on unsupported Operative Systems
-func InstallCertificate(cert *paths.Path) error {
+func InstallCertificate(_ /*cert*/ *paths.Path) error {
 	log.Warn("platform not supported for the certificate install")
 	return errors.New("platform not supported for the certificate install")
 }

@@ -87,12 +87,12 @@ func New(index *index.Resource, folder, behaviour string, verifySignaturePubKey 
 // Probably when we bumped GOA something changed:
 // Before that the frontend was able to perform the HEAD request to `v2/pkgs/tools/installed`.
 // After the bump we have to implement it explicitly. Currently I do not know a better way in achieving the same result.
-func (t *Tools) Installedhead(ctx context.Context) (err error) {
+func (t *Tools) Installedhead(_ context.Context) (err error) {
 	return nil
 }
 
 // Available crawles the downloaded package index files and returns a list of tools that can be installed.
-func (t *Tools) Available(ctx context.Context) (res tools.ToolCollection, err error) {
+func (t *Tools) Available(_ context.Context) (res tools.ToolCollection, err error) {
 	body, err := t.index.Read()
 	if err != nil {
 		return nil, err
@@ -115,7 +115,7 @@ func (t *Tools) Available(ctx context.Context) (res tools.ToolCollection, err er
 }
 
 // Installed crawles the Tools Folder and finds the installed tools.
-func (t *Tools) Installed(ctx context.Context) (tools.ToolCollection, error) {
+func (t *Tools) Installed(_ context.Context) (tools.ToolCollection, error) {
 	res := tools.ToolCollection{}
 
 	// Find packagers
@@ -261,7 +261,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 }
 
 // Remove deletes the tool folder from Tools Folder
-func (t *Tools) Remove(ctx context.Context, payload *tools.ToolPayload) (*tools.Operation, error) {
+func (t *Tools) Remove(_ context.Context, payload *tools.ToolPayload) (*tools.Operation, error) {
 	path := filepath.Join(payload.Packager, payload.Name, payload.Version)
 	pathToRemove, err := utilities.SafeJoin(t.folder, path)
 	if err != nil {

@@ -42,7 +42,8 @@ var TestSerialData = []struct {
 		`"$HOME/.arduino-create/avrdude/6.3.0-arduino6/bin/avrdude" "-C$HOME/.arduino-create/avrdude/6.3.0-arduino6/etc/avrdude.conf" -v -patmega32u4 -cavr109 -P/dev/ttyACM0 -b57600 -D "-Uflash:w:./upload_test.hex:i"`, Extra{Use1200bpsTouch: true, WaitForUploadPort: true}},
 }
 
-func TestSerial(t *testing.T) {
+func TestSerial(_ /*t*/ *testing.T) {
+	// TODO: What does this test is testing exactly? t parameter is not used...
 	logger := logrus.New()
 	logger.Level = logrus.DebugLevel
 
