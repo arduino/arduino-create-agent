@@ -138,10 +138,10 @@ func generateSingleCertificate(isCa bool) (*x509.Certificate, error) {
 // MigrateCertificatesGeneratedWithOldAgentVersions checks if certificates generated
 // with an old version of the Agent needs to be migrated to the current certificates
 // directory, and performs the migration if needed.
-func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) {
+func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) error {
 	if certsDir.Join("ca.cert.pem").Exist() {
 		// The new certificates are already set-up, nothing to do
-		return
+		return nil
 	}
 
 	fileList := []string{
@@ -157,9 +157,12 @@ func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) {
 	for _, fileName := range fileList {
 		oldCert := oldCertsDir.Join(fileName)
 		if oldCert.Exist() {
-			oldCert.CopyTo(certsDir.Join(fileName))
+			if err := oldCert.CopyTo(certsDir.Join(fileName)); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
 // GenerateCertificates will generate the required certificates useful for a HTTPS connection on localhost
