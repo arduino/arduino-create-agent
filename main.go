@@ -13,9 +13,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package main provides the entry point for the Arduino Create Agent application.
+//
 // Version 1.82
 // Supports Windows, Linux, Mac, and Raspberry Pi, Beagle Bone Black
-
 package main
 
 import (

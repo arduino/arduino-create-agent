@@ -67,6 +67,7 @@ var _ = Service("tools", func() {
 	})
 })
 
+// ToolPayload describes an executable program that can upload sketches.
 var ToolPayload = Type("arduino.tool", func() {
 	Description(`A tool is an executable program that can upload sketches. 
 	If url is absent the tool will be searched among the package index installed`)
@@ -100,6 +101,7 @@ var ToolPayload = Type("arduino.tool", func() {
 	Required("name", "version", "packager")
 })
 
+// Tool is a result type that describes an executable program that can upload sketches.
 var Tool = ResultType("application/vnd.arduino.tool", func() {
 	Description("A tool is an executable program that can upload sketches.")
 	TypeName("Tool")
@@ -112,6 +114,7 @@ var Tool = ResultType("application/vnd.arduino.tool", func() {
 	Required("name", "version", "packager")
 })
 
+// Operation describes the result of an operation.
 var Operation = ResultType("application/vnd.arduino.operation", func() {
 	Description("Describes the result of an operation.")
 	TypeName("Operation")

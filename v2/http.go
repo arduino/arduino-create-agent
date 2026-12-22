@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package v2 provides the HTTP server implementation for the Arduino Create Agent API version 2.
 package v2
 
 import (

@@ -15,6 +15,7 @@
 
 //go:build !darwin
 
+// Package systray provides functions to interact with the system tray.
 package systray
 
 import "os/exec"

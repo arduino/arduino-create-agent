@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package config provides functions to manage the configuration of the Arduino Create Agent, including autostart setup.
 package config
 
 import (
