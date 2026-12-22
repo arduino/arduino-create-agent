@@ -50,7 +50,7 @@ func TestSerial(_ /*t*/ *testing.T) {
 	home, _ := homedir.Dir()
 
 	for _, test := range TestSerialData {
-		commandline := strings.Replace(test.Commandline, "$HOME", home, -1)
+		commandline := strings.ReplaceAll(test.Commandline, "$HOME", home)
 		err := Serial(test.Port, commandline, test.Extra, logger)
 		log.Println(err)
 	}

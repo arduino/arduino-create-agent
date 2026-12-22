@@ -85,7 +85,7 @@ func fetch(url string) (io.ReadCloser, error) {
 // addTempSuffixToPath adds the "-temp" suffix to the path to an executable file (a ".exe" extension is replaced with "-temp.exe")
 func addTempSuffixToPath(path string) string {
 	if filepath.Ext(path) == "exe" {
-		path = strings.Replace(path, ".exe", "-temp.exe", -1)
+		path = strings.ReplaceAll(path, ".exe", "-temp.exe")
 	} else {
 		path = path + "-temp"
 	}
@@ -95,7 +95,7 @@ func addTempSuffixToPath(path string) string {
 
 // removeTempSuffixFromPath removes "-temp" suffix from the path to an executable file (a "-temp.exe" extension is replaced with ".exe")
 func removeTempSuffixFromPath(path string) string {
-	return strings.Replace(path, "-temp", "", -1)
+	return strings.ReplaceAll(path, "-temp", "")
 }
 
 func copyExe(from, to string) error {

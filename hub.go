@@ -140,7 +140,7 @@ func checkCmd(m []byte) {
 			return
 		}
 
-		baudStr := strings.Replace(args[2], "\n", "", -1)
+		baudStr := strings.ReplaceAll(args[2], "\n", "")
 		baud, err := strconv.Atoi(baudStr)
 		if err != nil {
 			go spErr("Problem converting baud rate " + args[2])
@@ -151,7 +151,7 @@ func checkCmd(m []byte) {
 		bufferAlgorithm := "default" // use the default buffer if none is specified
 		if len(args) > 3 {
 			// cool. we got a buffer type request
-			buftype := strings.Replace(args[3], "\n", "", -1)
+			buftype := strings.ReplaceAll(args[3], "\n", "")
 			bufferAlgorithm = buftype
 		}
 		go spHandlerOpen(args[1], baud, bufferAlgorithm)

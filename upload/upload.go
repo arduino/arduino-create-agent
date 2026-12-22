@@ -41,10 +41,10 @@ type Extra struct {
 // PartiallyResolve replaces some symbols in the commandline with the appropriate values
 // it can return an error when looking a variable in the Locater
 func PartiallyResolve(board, file, platformPath, commandline string, t Locater) (string, error) {
-	commandline = strings.Replace(commandline, "{build.path}", filepath.ToSlash(filepath.Dir(file)), -1)
-	commandline = strings.Replace(commandline, "{build.project_name}", strings.TrimSuffix(filepath.Base(file), filepath.Ext(filepath.Base(file))), -1)
-	commandline = strings.Replace(commandline, "{runtime.platform.path}", filepath.ToSlash(platformPath), -1)
-	commandline = strings.Replace(commandline, "{fqbn}", board, -1)
+	commandline = strings.ReplaceAll(commandline, "{build.path}", filepath.ToSlash(filepath.Dir(file)))
+	commandline = strings.ReplaceAll(commandline, "{build.project_name}", strings.TrimSuffix(filepath.Base(file), filepath.Ext(filepath.Base(file))))
+	commandline = strings.ReplaceAll(commandline, "{runtime.platform.path}", filepath.ToSlash(platformPath))
+	commandline = strings.ReplaceAll(commandline, "{fqbn}", board)
 
 	// search for runtime variables and replace with values from Locater
 	var runtimeRe = regexp.MustCompile(`\{(.*?)\}`)
