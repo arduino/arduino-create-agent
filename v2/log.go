@@ -39,8 +39,8 @@ func (a LogAdapter) Log(keyvals ...interface{}) error {
 		k := keyvals[i]
 		v := keyvals[i+1]
 		vals[i/2] = v
-		fm.WriteString(fmt.Sprintf(" %s=%%+v", k))
+		fmt.Fprintf(&fm, " %s=%%+v", k)
 	}
-	a.Logger.Printf(fm.String(), vals...)
+	a.Printf(fm.String(), vals...)
 	return nil
 }
