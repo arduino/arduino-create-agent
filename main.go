@@ -347,11 +347,11 @@ func loop() {
 	// see if they provided a regex filter
 	if len(*portsFilterRegexp) > 0 {
 		log.Printf("You specified a serial port regular expression filter: %v\n", *portsFilterRegexp)
-		if filter, err := regexp.Compile("(?i)" + *portsFilterRegexp); err != nil {
+		filter, err := regexp.Compile("(?i)" + *portsFilterRegexp)
+		if err != nil {
 			log.Panicf("Error compiling the regex filter: %v\n", err)
-		} else {
-			portsFilter = filter
 		}
+		portsFilter = filter
 	}
 
 	if !*verbose {
@@ -494,10 +494,9 @@ func loop() {
 			if err := r.RunTLS(*address+portSSL, certsDir.Join("cert.pem").String(), certsDir.Join("key.pem").String()); err != nil {
 				log.Printf("Error trying to bind to port: %v, so exiting...", err)
 				continue
-			} else {
-				log.Print("Starting server and websocket (SSL) on " + *address + "" + port)
-				break
 			}
+			log.Print("Starting server and websocket (SSL) on " + *address + "" + port)
+			break
 		}
 	}()
 
@@ -511,10 +510,9 @@ func loop() {
 			if err := r.Run(*address + port); err != nil {
 				log.Printf("Error trying to bind to port: %v, so exiting...", err)
 				continue
-			} else {
-				log.Print("Starting server and websocket on " + *address + "" + port)
-				break
 			}
+			log.Print("Starting server and websocket on " + *address + "" + port)
+			break
 		}
 	}()
 }

@@ -195,9 +195,8 @@ func checkCmd(m []byte) {
 				tool = args[1]
 			}
 			if len(args) > 2 {
-				if strings.HasPrefix(args[2], "http") {
-					//old APIs, ignore this field
-				} else {
+				// if arg has "http" prefix, ignore this field, old APIs
+				if !strings.HasPrefix(args[2], "http") {
 					toolVersion = args[2]
 				}
 			}

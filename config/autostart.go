@@ -51,20 +51,18 @@ func InstallPlistFile() {
 		writeAndLoadPlistFile(launchdAgentPath)
 		log.Info("Quitting, another instance of the agent has been started by launchd")
 		os.Exit(0)
+	}
+	// we already have an existing launchd plist file, so we check if it's updated
+	launchAgentContent, _ := launchdAgentPath.ReadFile()
+	launchAgentContentNew, _ := getLaunchdAgentDefinition()
+	if bytes.Equal(launchAgentContent, launchAgentContentNew) {
+		log.Infof("the autostart file %s already exists: nothing to do", launchdAgentPath)
 	} else {
-		// we already have an existing launchd plist file, so we check if it's updated
-		launchAgentContent, _ := launchdAgentPath.ReadFile()
-		launchAgentContentNew, _ := getLaunchdAgentDefinition()
-		if bytes.Equal(launchAgentContent, launchAgentContentNew) {
-			log.Infof("the autostart file %s already exists: nothing to do", launchdAgentPath)
-		} else {
-			log.Infof("the autostart file %s needs to be updated", launchdAgentPath)
-			if err := removePlistFile(); err != nil {
-				log.Error(err)
-			}
-			writeAndLoadPlistFile(launchdAgentPath)
+		log.Infof("the autostart file %s needs to be updated", launchdAgentPath)
+		if err := removePlistFile(); err != nil {
+			log.Error(err)
 		}
-
+		writeAndLoadPlistFile(launchdAgentPath)
 	}
 }
 
