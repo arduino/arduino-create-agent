@@ -25,6 +25,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/arduino/go-properties-orderedmap"
 	discovery "github.com/arduino/pluggable-discovery-protocol-handler/v2"
 	"github.com/sirupsen/logrus"
 )
@@ -54,6 +55,7 @@ type SpPortItem struct {
 	Ver             string
 	VendorID        string
 	ProductID       string
+	Properties      *properties.Map
 }
 
 // serialPorts contains the ports attached to the machine
@@ -206,6 +208,7 @@ func (sp *SerialPortList) add(addedPort *discovery.Port) {
 		IsPrimary:       false,
 		Baud:            0,
 		BufferAlgorithm: "",
+		Properties:      props.Clone(),
 	})
 }
 
@@ -246,6 +249,15 @@ func (sp *SerialPortList) getPortByName(portname string) *SpPortItem {
 		}
 	}
 	return nil
+}
+
+func (sp *SerialPortList) GetCurrentList() []*SpPortItem {
+	sp.portsLock.Lock()
+	defer sp.portsLock.Unlock()
+
+	ports := make([]*SpPortItem, len(sp.Ports))
+	copy(ports, sp.Ports)
+	return ports
 }
 
 func spErr(err string) {
