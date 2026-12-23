@@ -3,7 +3,7 @@ module github.com/arduino/arduino-create-agent
 go 1.27.4
 
 require (
-	fyne.io/systray v1.10.0
+	fyne.io/systray v1.12.2
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/arduino/go-paths-helper v1.14.0
 	github.com/arduino/go-serial-utils v0.1.4
@@ -117,7 +117,7 @@ require (
 	github.com/go-task/template v0.2.0 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/godbus/dbus/v5 v5.0.4 // indirect
+	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/google/uuid v1.6.0 // indirect
@@ -165,7 +165,6 @@ require (
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.10.0 // indirect
 	github.com/stretchr/objx v0.8.0 // indirect
-	github.com/tevino/abool v1.2.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go v1.1.6 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
