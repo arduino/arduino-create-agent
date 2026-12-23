@@ -1,7 +1,7 @@
 # Source: https://github.com/arduino/tooling-project-assets/blob/main/workflow-templates/publish-go-tester-task.md
 name: Publish Tester Build
 
-# See: https://docs.github.com/en/free-pro-team@latest/actions/reference/events-that-trigger-workflows
+# See: https://docs.github.com/actions/reference/workflows-and-actions/events-that-trigger-workflows
 on:
   create:
   push:
@@ -31,22 +31,26 @@ on:
 
 env:
   PROJECT_NAME: arduino-cloud-agent
-  GO_VERSION: "1.23"
+  # As defined by the Taskfile's DIST_DIR variable
+  DIST_DIR: dist
 
 jobs:
   run-determination:
     runs-on: ubuntu-latest
     outputs:
       result: ${{ steps.determination.outputs.result }}
+    permissions: {}
     steps:
       - name: Determine if the rest of the workflow should run
         id: determination
         run: |
           RELEASE_BRANCH_REGEX="refs/heads/[0-9]+.[0-9]+.x"
+          TAG_REGEX="refs/tags/.*"
           # The `create` event trigger doesn't support `branches` filters, so it's necessary to use Bash instead.
-          if [[ \
-            "$GITHUB_EVENT_NAME" != "create" || \
-            "$GITHUB_REF" =~ $RELEASE_BRANCH_REGEX \
+          if [[
+            ("$GITHUB_EVENT_NAME" != "create" ||
+            "$GITHUB_REF" =~ $RELEASE_BRANCH_REGEX) &&
+            ! "$GITHUB_REF" =~ $TAG_REGEX
           ]]; then
             # Run the other jobs.
             RESULT="true"
@@ -55,7 +59,26 @@ jobs:
             RESULT="false"
           fi
 
-          echo "result=$RESULT" >> $GITHUB_OUTPUT
+          echo "result=$RESULT" >>$GITHUB_OUTPUT
+
+  package-name-prefix:
+    needs: run-determination
+    if: needs.run-determination.outputs.result == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      prefix: ${{ steps.calculation.outputs.prefix }}
+    steps:
+      - name: package name prefix calculation
+        id: calculation
+        run: |
+          PACKAGE_NAME_PREFIX="test"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            PACKAGE_NAME_PREFIX="$PACKAGE_NAME_PREFIX-${{ github.event.number }}"
+          fi
+          PACKAGE_NAME_PREFIX="$PACKAGE_NAME_PREFIX-${{ github.sha }}-"
+
+          echo "prefix=$PACKAGE_NAME_PREFIX" >>$GITHUB_OUTPUT
 
   #this job is heavily customized because the build is quite a bit different from other tooling team projects
   build:
@@ -65,17 +88,21 @@ jobs:
     #use the strategy instead because we still use the native build
     strategy:
       matrix:
-        os: [ubuntu-22.04, windows-2019, macos-13]
-        arch: [-amd64]
-        include:
-          - os: windows-2019
-            arch: -386
+        os:
+        - runner: ubuntu-latest
+          arch: -amd64
+        - runner: windows-latest
+          arch: -amd64
+        - runner: windows-latest
+          arch: -386
+        - runner: macos-latest
+          arch: -amd64
 
     defaults:
       run:
         shell: bash
 
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os.runner }}
 
     steps:
       - name: Set env vars
@@ -91,16 +118,10 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@v7
         with:
-          go-version: ${{ env.GO_VERSION }}
-
-      - name: Install Task
-        uses: arduino/setup-task@v3
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          version: 3.x
+          go-version-file: go.mod
 
       - name: Build the Agent for linux
-        run: task go:build
+        run: go tool task go:build
         if: runner.os == 'Linux'
 
         # the manifest is required by windows GUI apps, otherwise the binary will crash with: "Unable to create main window: TTM_ADDTOOL failed" (for reference https://github.com/lxn/walk/issues/28)
@@ -113,20 +134,22 @@ jobs:
       - name: Build the Agent for win32
         env:
           GOARCH: 386 # 32bit architecture (for support)
-        run: task go:build-win
-        if: runner.os == 'Windows' && matrix.arch == '-386'
+        run: go tool task go:build-win
+        if: runner.os == 'Windows' && matrix.os.arch == '-386'
 
       - name: Build the Agent for win64
-        run: task go:build-win # GOARCH=amd64 by default on the runners
-        if: runner.os == 'Windows' && matrix.arch == '-amd64'
+        run: go tool task go:build-win # GOARCH=amd64 by default on the runners
+        if: runner.os == 'Windows' && matrix.os.arch == '-amd64'
 
       - name: Build the Agent for macos amd 64
         env:
           MACOSX_DEPLOYMENT_TARGET: 10.15 # minimum supported version for mac
           CGO_CFLAGS: -mmacosx-version-min=10.15
           CGO_LDFLAGS: -mmacosx-version-min=10.15
+          GOARCH: amd64
+          CGO_ENABLED: 1
         run: |
-          task go:build
+          go tool task go:build
           mv ${{ env.PROJECT_NAME }} ${{ env.PROJECT_NAME}}_amd64
         if: runner.os == 'macOS'
 
@@ -138,7 +161,7 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: 1
         run: |
-          task go:build
+          go tool task go:build
           mv ${{ env.PROJECT_NAME }} ${{ env.PROJECT_NAME}}_arm64
         if: runner.os == 'macOS'
 
@@ -151,7 +174,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.PROJECT_NAME}}-${{ matrix.os }}${{ matrix.arch }}
+          name: ${{ env.PROJECT_NAME}}-${{ matrix.os.runner }}${{ matrix.os.arch }}
           path: |
             ${{ env.PROJECT_NAME}}*
           if-no-files-found: error
