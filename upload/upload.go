@@ -67,11 +67,23 @@ func PartiallyResolve(board, file, platformPath, commandline string, t Locater) 
 func fixupPort(port, commandline string) string {
 	commandline = strings.ReplaceAll(commandline, "{serial.port}", port)
 	commandline = strings.ReplaceAll(commandline, "{serial.port.file}", filepath.Base(port))
-	ports, err := enumerator.GetDetailedPortsList()
+	activeUSBProbeFilter := func(vid, _ string) bool {
+		// Only perform active probing on Arduino devices, to avoid issues with some devices that don't support it.
+		return vid == "2341"
+	}
+	ports, err := enumerator.GetDetailedPortsList(activeUSBProbeFilter)
 	if err == nil {
 		for _, p := range ports {
 			if p.Name == port {
 				commandline = strings.ReplaceAll(commandline, "{serial.port.iserial}", p.SerialNumber)
+				commandline = strings.ReplaceAll(commandline, "{upload.port.properties.vid}", "0x"+p.VID)
+				commandline = strings.ReplaceAll(commandline, "{upload.port.properties.pid}", "0x"+p.PID)
+				commandline = strings.ReplaceAll(commandline, "{upload.port.properties.serialNumber}", p.SerialNumber)
+				if activeUSBProbeFilter(p.VID, p.PID) {
+					commandline = strings.ReplaceAll(commandline, "{upload.port.properties.configuration}", p.Configuration)
+					commandline = strings.ReplaceAll(commandline, "{upload.port.properties.manufacturer}", p.Manufacturer)
+					commandline = strings.ReplaceAll(commandline, "{upload.port.properties.product}", p.Product)
+				}
 			}
 		}
 	}
