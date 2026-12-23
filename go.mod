@@ -21,6 +21,7 @@ require (
 	github.com/skratchdot/open-golang v0.0.0-20200116055534-eef842397966
 	github.com/stretchr/testify v1.12.1
 	github.com/xrash/smetrics v0.0.0-20170218160415-a3153f7040e9
+	go.bug.st/f v0.5.0
 	go.bug.st/serial v1.8.0
 	goa.design/goa/v3 v3.16.1
 	golang.org/x/sys v0.51.0

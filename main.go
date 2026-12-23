@@ -47,6 +47,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-ini/ini"
 	log "github.com/sirupsen/logrus"
+	"go.bug.st/f"
 	//"github.com/sanbornm/go-selfupdate/selfupdate" #included in update.go to change heavily
 )
 
@@ -546,6 +547,11 @@ func parseIni(filename string) (args []string, err error) {
 			} // Ignore name
 			if key == "name" {
 				continue
+			}
+			if key == "signatureKey" {
+				// The ini parser library no longer trims spaces around multiline values,
+				// so we need to do it ourself here
+				val = strings.Join(f.Map(strings.Split(val, "\n"), strings.TrimSpace), "\n")
 			}
 			args = append(args, "-"+key+"="+val)
 		}
