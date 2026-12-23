@@ -20,6 +20,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/arduino/go-properties-orderedmap"
 	homedir "github.com/mitchellh/go-homedir"
 	"github.com/sirupsen/logrus"
 )
@@ -51,7 +52,7 @@ func TestSerial(_ /*t*/ *testing.T) {
 
 	for _, test := range TestSerialData {
 		commandline := strings.ReplaceAll(test.Commandline, "$HOME", home)
-		err := Serial(test.Port, commandline, test.Extra, logger)
+		err := Serial(test.Port, commandline, test.Extra, logger, nil)
 		log.Println(err)
 	}
 }
@@ -111,7 +112,7 @@ var TestFixupData = []struct {
 
 func TestFixupPort(t *testing.T) {
 	for _, test := range TestFixupData {
-		result := fixupPort(test.Port, test.CommandLine)
+		result := fixupPort(Port{Name: test.Port, Properties: properties.NewMap()}, test.CommandLine)
 		if result != test.Result {
 			t.Error("expected " + test.Result + ", got " + result)
 			continue

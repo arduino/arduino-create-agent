@@ -32,6 +32,7 @@ import (
 	"github.com/gin-gonic/gin"
 	socketio "github.com/googollee/go-socket.io"
 	log "github.com/sirupsen/logrus"
+	"go.bug.st/f"
 )
 
 type connection struct {
@@ -175,7 +176,15 @@ func uploadHandler(pubKey *rsa.PublicKey) func(*gin.Context) {
 				err = errors.New("network upload is not supported anymore, pease use OTA instead")
 			} else {
 				send(map[string]string{uploadStatusStr: "Starting", "Cmd": "Serial"})
-				err = upload.Serial(data.Port, commandline, data.Extra, l)
+				serialPortsAsUploadPorts := func() []upload.Port {
+					return f.Map(serialPorts.GetCurrentList(), func(in *SpPortItem) upload.Port {
+						return upload.Port{
+							Name:       in.Name,
+							Properties: in.Properties,
+						}
+					})
+				}
+				err = upload.Serial(data.Port, commandline, data.Extra, l, serialPortsAsUploadPorts)
 			}
 
 			// Handle result
