@@ -13,9 +13,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package certificates provides functionality for generating and managing TLS certificates.
+//
 // Generate a self-signed X.509 certificate for a TLS server. Outputs to
 // 'cert.pem' and 'key.pem' and will overwrite existing files.
-
 package certificates
 
 import (
@@ -43,7 +44,7 @@ var (
 	rsaBits   = 2048
 )
 
-func publicKey(priv interface{}) interface{} {
+func publicKey(priv any) any {
 	switch k := priv.(type) {
 	case *rsa.PrivateKey:
 		return &k.PublicKey
@@ -54,7 +55,7 @@ func publicKey(priv interface{}) interface{} {
 	}
 }
 
-func pemBlockForKey(priv interface{}) *pem.Block {
+func pemBlockForKey(priv any) *pem.Block {
 	switch k := priv.(type) {
 	case *rsa.PrivateKey:
 		return &pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(k)}
@@ -70,7 +71,7 @@ func pemBlockForKey(priv interface{}) *pem.Block {
 	}
 }
 
-func generateKey(ecdsaCurve string) (interface{}, error) {
+func generateKey(ecdsaCurve string) (any, error) {
 	switch ecdsaCurve {
 	case "":
 		return rsa.GenerateKey(rand.Reader, rsaBits)
@@ -138,10 +139,10 @@ func generateSingleCertificate(isCa bool) (*x509.Certificate, error) {
 // MigrateCertificatesGeneratedWithOldAgentVersions checks if certificates generated
 // with an old version of the Agent needs to be migrated to the current certificates
 // directory, and performs the migration if needed.
-func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) {
+func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) error {
 	if certsDir.Join("ca.cert.pem").Exist() {
 		// The new certificates are already set-up, nothing to do
-		return
+		return nil
 	}
 
 	fileList := []string{
@@ -157,9 +158,12 @@ func MigrateCertificatesGeneratedWithOldAgentVersions(certsDir *paths.Path) {
 	for _, fileName := range fileList {
 		oldCert := oldCertsDir.Join(fileName)
 		if oldCert.Exist() {
-			oldCert.CopyTo(certsDir.Join(fileName))
+			if err := oldCert.CopyTo(certsDir.Join(fileName)); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
 // GenerateCertificates will generate the required certificates useful for a HTTPS connection on localhost
@@ -179,8 +183,14 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(keyOut, pemBlockForKey(caKey))
-		keyOut.Close()
+		if err := pem.Encode(keyOut, pemBlockForKey(caKey)); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := keyOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", keyOutPath)
 	}
 
@@ -200,14 +210,23 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(caCertOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes})
-		caCertOut.Close()
+		if err := pem.Encode(caCertOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes}); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := caCertOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", caCertOutPath)
 	}
 
 	{
 		caCertPath := certsDir.Join("ca.cert.cer")
-		caCertPath.WriteFile(derBytes)
+		if err := caCertPath.WriteFile(derBytes); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", caCertPath)
 	}
 
@@ -225,8 +244,14 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(keyOut, pemBlockForKey(key))
-		keyOut.Close()
+		if err := pem.Encode(keyOut, pemBlockForKey(key)); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := keyOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", keyOutPath)
 	}
 
@@ -246,26 +271,35 @@ func GenerateCertificates(certsDir *paths.Path) {
 			log.Error(err.Error())
 			os.Exit(1)
 		}
-		pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes})
-		certOut.Close()
+		if err := pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: derBytes}); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
+		if err := certOut.Close(); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", certOutPath)
 	}
 
 	{
 		certPath := certsDir.Join("cert.cer")
-		certPath.WriteFile(derBytes)
+		if err := certPath.WriteFile(derBytes); err != nil {
+			log.Error(err.Error())
+			os.Exit(1)
+		}
 		log.Printf("written %s", certPath)
 	}
 }
 
 // DeleteCertificates will delete the certificates
 func DeleteCertificates(certDir *paths.Path) {
-	certDir.Join("ca.key.pem").Remove()
-	certDir.Join("ca.cert.pem").Remove()
-	certDir.Join("ca.cert.cer").Remove()
-	certDir.Join("key.pem").Remove()
-	certDir.Join("cert.pem").Remove()
-	certDir.Join("cert.cer").Remove()
+	_ = certDir.Join("ca.key.pem").Remove()
+	_ = certDir.Join("ca.cert.pem").Remove()
+	_ = certDir.Join("ca.cert.cer").Remove()
+	_ = certDir.Join("key.pem").Remove()
+	_ = certDir.Join("cert.pem").Remove()
+	_ = certDir.Join("cert.cer").Remove()
 }
 
 // IsExpired checks if a certificate is expired or about to expire (less than 1 month)

@@ -162,7 +162,7 @@ func uploadHandler(pubKey *rsa.PublicKey) func(*gin.Context) {
 
 		go func() {
 			// Resolve commandline
-			commandline, err := upload.PartiallyResolve(data.Board, filePath, tmpdir, data.Commandline, data.Extra, Tools)
+			commandline, err := upload.PartiallyResolve(data.Board, filePath, tmpdir, data.Commandline, Tools)
 			if err != nil {
 				send(map[string]string{uploadStatusStr: "Error", "Msg": err.Error()})
 				return
@@ -196,14 +196,14 @@ type PLogger struct {
 }
 
 // Debug only sends messages if verbose is true (always true for now)
-func (l PLogger) Debug(args ...interface{}) {
+func (l PLogger) Debug(args ...any) {
 	if l.Verbose {
 		l.Info(args...)
 	}
 }
 
 // Info always send messages
-func (l PLogger) Info(args ...interface{}) {
+func (l PLogger) Info(args ...any) {
 	output := fmt.Sprint(args...)
 	log.Println(output)
 	send(map[string]string{uploadStatusStr: "Busy", "Msg": output})
@@ -220,19 +220,19 @@ func wsHandler() *WsServer {
 		log.Fatal(err)
 	}
 
-	server.On("connection", func(so socketio.Socket) {
+	_ = server.On("connection", func(so socketio.Socket) {
 		c := &connection{send: make(chan []byte, 256*10), ws: so}
 		h.register <- c
-		so.On("command", func(message string) {
+		_ = so.On("command", func(message string) {
 			h.broadcast <- []byte(message)
 		})
 
-		so.On("disconnection", func() {
+		_ = so.On("disconnection", func() {
 			h.unregister <- c
 		})
 		go c.writer()
 	})
-	server.On("error", func(so socketio.Socket, err error) {
+	_ = server.On("error", func(_ socketio.Socket, err error) {
 		log.Println("error:", err)
 	})
 

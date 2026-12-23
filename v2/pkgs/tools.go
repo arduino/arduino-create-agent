@@ -79,7 +79,7 @@ func New(index *index.Resource, folder, behaviour string, verifySignaturePubKey 
 		mutex:                 sync.RWMutex{},
 		verifySignaturePubKey: verifySignaturePubKey,
 	}
-	t.readInstalled()
+	_ = t.readInstalled()
 	return t
 }
 
@@ -87,19 +87,21 @@ func New(index *index.Resource, folder, behaviour string, verifySignaturePubKey 
 // Probably when we bumped GOA something changed:
 // Before that the frontend was able to perform the HEAD request to `v2/pkgs/tools/installed`.
 // After the bump we have to implement it explicitly. Currently I do not know a better way in achieving the same result.
-func (t *Tools) Installedhead(ctx context.Context) (err error) {
+func (t *Tools) Installedhead(_ context.Context) (err error) {
 	return nil
 }
 
 // Available crawles the downloaded package index files and returns a list of tools that can be installed.
-func (t *Tools) Available(ctx context.Context) (res tools.ToolCollection, err error) {
+func (t *Tools) Available(_ context.Context) (res tools.ToolCollection, err error) {
 	body, err := t.index.Read()
 	if err != nil {
 		return nil, err
 	}
 
 	var index Index
-	json.Unmarshal(body, &index)
+	if err := json.Unmarshal(body, &index); err != nil {
+		return nil, err
+	}
 
 	for _, packager := range index.Packages {
 		for _, tool := range packager.Tools {
@@ -115,7 +117,7 @@ func (t *Tools) Available(ctx context.Context) (res tools.ToolCollection, err er
 }
 
 // Installed crawles the Tools Folder and finds the installed tools.
-func (t *Tools) Installed(ctx context.Context) (tools.ToolCollection, error) {
+func (t *Tools) Installed(_ context.Context) (tools.ToolCollection, error) {
 	res := tools.ToolCollection{}
 
 	// Find packagers
@@ -183,7 +185,9 @@ func (t *Tools) Install(ctx context.Context, payload *tools.ToolPayload) (*tools
 	}
 
 	var index Index
-	json.Unmarshal(body, &index)
+	if err := json.Unmarshal(body, &index); err != nil {
+		return nil, err
+	}
 
 	correctTool, correctSystem, found := FindTool(payload.Packager, payload.Name, payload.Version, index)
 	path = filepath.Join(payload.Packager, correctTool.Name, correctTool.Version)
@@ -216,7 +220,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	var buffer bytes.Buffer
 
@@ -247,7 +251,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 
 	err = extract.Archive(ctx, &buffer, t.folder, rename(path))
 	if err != nil {
-		os.RemoveAll(safePath)
+		_ = os.RemoveAll(safePath)
 		return nil, err
 	}
 
@@ -261,7 +265,7 @@ func (t *Tools) install(ctx context.Context, path, url, checksum string) (*tools
 }
 
 // Remove deletes the tool folder from Tools Folder
-func (t *Tools) Remove(ctx context.Context, payload *tools.ToolPayload) (*tools.Operation, error) {
+func (t *Tools) Remove(_ context.Context, payload *tools.ToolPayload) (*tools.Operation, error) {
 	path := filepath.Join(payload.Packager, payload.Name, payload.Version)
 	pathToRemove, err := utilities.SafeJoin(t.folder, path)
 	if err != nil {

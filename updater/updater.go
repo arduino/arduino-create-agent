@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package updater provides functionality for checking and applying updates to the binary.
 package updater
 
 import (
@@ -52,7 +53,7 @@ func fetchInfo(updateAPIURL string) (*availableUpdateInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 
 	var res availableUpdateInfo
 	if err := json.NewDecoder(r).Decode(&res); err != nil {
@@ -84,7 +85,7 @@ func fetch(url string) (io.ReadCloser, error) {
 // addTempSuffixToPath adds the "-temp" suffix to the path to an executable file (a ".exe" extension is replaced with "-temp.exe")
 func addTempSuffixToPath(path string) string {
 	if filepath.Ext(path) == "exe" {
-		path = strings.Replace(path, ".exe", "-temp.exe", -1)
+		path = strings.ReplaceAll(path, ".exe", "-temp.exe")
 	} else {
 		path = path + "-temp"
 	}
@@ -94,7 +95,7 @@ func addTempSuffixToPath(path string) string {
 
 // removeTempSuffixFromPath removes "-temp" suffix from the path to an executable file (a "-temp.exe" extension is replaced with ".exe")
 func removeTempSuffixFromPath(path string) string {
-	return strings.Replace(path, "-temp", "", -1)
+	return strings.ReplaceAll(path, "-temp", "")
 }
 
 func copyExe(from, to string) error {

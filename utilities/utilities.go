@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package utilities provides helper functions for file handling, command execution, and input verification.
 package utilities
 
 import (
@@ -41,7 +42,7 @@ import (
 func SaveFileonTempDir(filename string, data io.Reader) (string, error) {
 	tmpdir, err := os.MkdirTemp("", "arduino-create-agent")
 	if err != nil {
-		return "", errors.New("Could not create temp directory to store downloaded file. Do you have permissions?")
+		return "", errors.New("could not create temp directory to store downloaded file. Do you have permissions?")
 	}
 	return saveFileonTempDir(tmpdir, filename, data)
 }
@@ -62,7 +63,7 @@ func saveFileonTempDir(tmpDir, filename string, data io.Reader) (string, error) 
 	if err != nil {
 		return filename, err
 	}
-	defer output.Close()
+	defer func() { _ = output.Close() }()
 
 	// Write file
 	_, err = io.Copy(output, data)
@@ -109,7 +110,7 @@ func call(stack []*exec.Cmd, pipes []*io.PipeWriter) (err error) {
 			return err
 		}
 		defer func() {
-			pipes[0].Close()
+			_ = pipes[0].Close()
 			err = call(stack[1:], pipes[1:])
 		}()
 	}

@@ -13,9 +13,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package main provides the entry point for the Arduino Create Agent application.
+//
 // Version 1.82
 // Supports Windows, Linux, Mac, and Raspberry Pi, Beagle Bone Black
-
 package main
 
 import (
@@ -46,6 +47,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-ini/ini"
 	log "github.com/sirupsen/logrus"
+	"go.bug.st/f"
 	//"github.com/sanbornm/go-selfupdate/selfupdate" #included in update.go to change heavily
 )
 
@@ -117,7 +119,7 @@ func (u *logWriter) Write(p []byte) (n int, err error) {
 var loggerWs logWriter
 
 func homeHandler(c *gin.Context) {
-	homeTemplate.Execute(c.Writer, c.Request.Host)
+	_ = homeTemplate.Execute(c.Writer, c.Request.Host)
 }
 
 func launchSelfLater() {
@@ -139,7 +141,7 @@ func main() {
 		os.Exit(0)
 	}
 	// Check if certificates made with Agent <=1.2.7 needs to be moved over the new location
-	cert.MigrateCertificatesGeneratedWithOldAgentVersions(config.GetCertificatesDir())
+	_ = cert.MigrateCertificatesGeneratedWithOldAgentVersions(config.GetCertificatesDir())
 
 	// Launch main loop in a goroutine
 	go loop()
@@ -307,11 +309,12 @@ func loop() {
 	// turn off garbage collection
 	// this is dangerous, as u could overflow memory
 	//if *isGC {
-	if *gcType == "std" {
+	switch *gcType {
+	case "std":
 		log.Println("Garbage collection is on using Standard mode, meaning we just let Golang determine when to garbage collect.")
-	} else if *gcType == "max" {
+	case "max":
 		log.Println("Garbage collection is on for MAXIMUM real-time collecting on each send/recv from serial port. Higher CPU, but less stopping of the world to garbage collect since it is being done on a constant basis.")
-	} else {
+	default:
 		log.Println("Garbage collection is off. Memory use will grow unbounded. You WILL RUN OUT OF RAM unless you send in the gc command to manually force garbage collection. Lower CPU, but progressive memory footprint.")
 		debug.SetGCPercent(-1)
 	}
@@ -345,11 +348,11 @@ func loop() {
 	// see if they provided a regex filter
 	if len(*portsFilterRegexp) > 0 {
 		log.Printf("You specified a serial port regular expression filter: %v\n", *portsFilterRegexp)
-		if filter, err := regexp.Compile("(?i)" + *portsFilterRegexp); err != nil {
+		filter, err := regexp.Compile("(?i)" + *portsFilterRegexp)
+		if err != nil {
 			log.Panicf("Error compiling the regex filter: %v\n", err)
-		} else {
-			portsFilter = filter
 		}
+		portsFilter = filter
 	}
 
 	if !*verbose {
@@ -492,10 +495,9 @@ func loop() {
 			if err := r.RunTLS(*address+portSSL, certsDir.Join("cert.pem").String(), certsDir.Join("key.pem").String()); err != nil {
 				log.Printf("Error trying to bind to port: %v, so exiting...", err)
 				continue
-			} else {
-				log.Print("Starting server and websocket (SSL) on " + *address + "" + port)
-				break
 			}
+			log.Print("Starting server and websocket (SSL) on " + *address + "" + port)
+			break
 		}
 	}()
 
@@ -509,10 +511,9 @@ func loop() {
 			if err := r.Run(*address + port); err != nil {
 				log.Printf("Error trying to bind to port: %v, so exiting...", err)
 				continue
-			} else {
-				log.Print("Starting server and websocket on " + *address + "" + port)
-				break
 			}
+			log.Print("Starting server and websocket on " + *address + "" + port)
+			break
 		}
 	}()
 }
@@ -546,6 +547,11 @@ func parseIni(filename string) (args []string, err error) {
 			} // Ignore name
 			if key == "name" {
 				continue
+			}
+			if key == "signatureKey" {
+				// The ini parser library no longer trims spaces around multiline values,
+				// so we need to do it ourself here
+				val = strings.Join(f.Map(strings.Split(val, "\n"), strings.TrimSpace), "\n")
 			}
 			args = append(args, "-"+key+"="+val)
 		}

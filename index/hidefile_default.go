@@ -18,6 +18,6 @@
 package index
 
 // hideFile will do nothing in this platform
-func hideFile(path string) error {
+func hideFile(_ /*path*/ string) error {
 	return nil
 }

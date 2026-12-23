@@ -89,7 +89,9 @@ func (t *Tools) installDrivers(location string) error {
 		t.logger("Installing drivers")
 		ok := MessageBox("Installing drivers", "We are about to install some drivers needed to use Arduino/Genuino boards\nDo you want to continue?")
 		if ok == OkPressed {
-			os.Chdir(location)
+			if err := os.Chdir(location); err != nil {
+				return err
+			}
 			t.logger(preamble + "post_install" + extension)
 			oscmd := exec.Command(preamble + "post_install" + extension)
 			if runtime.GOOS != "linux" {

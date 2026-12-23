@@ -42,14 +42,15 @@ var TestSerialData = []struct {
 		`"$HOME/.arduino-create/avrdude/6.3.0-arduino6/bin/avrdude" "-C$HOME/.arduino-create/avrdude/6.3.0-arduino6/etc/avrdude.conf" -v -patmega32u4 -cavr109 -P/dev/ttyACM0 -b57600 -D "-Uflash:w:./upload_test.hex:i"`, Extra{Use1200bpsTouch: true, WaitForUploadPort: true}},
 }
 
-func TestSerial(t *testing.T) {
+func TestSerial(_ /*t*/ *testing.T) {
+	// TODO: What does this test is testing exactly? t parameter is not used...
 	logger := logrus.New()
 	logger.Level = logrus.DebugLevel
 
 	home, _ := homedir.Dir()
 
 	for _, test := range TestSerialData {
-		commandline := strings.Replace(test.Commandline, "$HOME", home, -1)
+		commandline := strings.ReplaceAll(test.Commandline, "$HOME", home)
 		err := Serial(test.Port, commandline, test.Extra, logger)
 		log.Println(err)
 	}
@@ -83,7 +84,7 @@ var TestResolveData = []struct {
 
 func TestResolve(t *testing.T) {
 	for _, test := range TestResolveData {
-		result, _ := PartiallyResolve(test.Board, test.File, test.PlatformPath, test.CommandLine, test.Extra, mockTools{})
+		result, _ := PartiallyResolve(test.Board, test.File, test.PlatformPath, test.CommandLine, mockTools{})
 		if result != test.Result {
 			t.Error("expected " + test.Result + ", got " + result)
 			continue

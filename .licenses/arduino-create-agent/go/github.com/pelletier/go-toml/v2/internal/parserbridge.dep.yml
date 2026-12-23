@@ -1,16 +1,18 @@
 ---
-name: github.com/creack/goselect
-version: v0.1.2
+name: github.com/pelletier/go-toml/v2/internal/parserbridge
+version: v2.4.3
 type: go
-summary:
-homepage: https://pkg.go.dev/github.com/creack/goselect
+summary: Package parserbridge exposes the unstable parser's non-AST scanners to the
+  root toml package without making them part of the unstable public API.
+homepage: https://pkg.go.dev/github.com/pelletier/go-toml/v2/internal/parserbridge
 license: mit
 licenses:
-- sources: LICENSE
-  text: |+
+- sources: v2@v2.4.3/LICENSE
+  text: |
     The MIT License (MIT)
 
-    Copyright (c) 2014 Guillaume J. Charmes
+    go-toml v2
+    Copyright (c) 2021 - 2023 Thomas Pelletier
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal
@@ -29,8 +31,6 @@ licenses:
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
-
-- sources: README.md
-  text: Released under the [MIT license](LICENSE).
+- sources: v2@v2.4.3/README.md
+  text: The MIT License (MIT). Read [LICENSE](LICENSE).
 notices: []
-...

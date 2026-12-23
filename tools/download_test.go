@@ -174,7 +174,7 @@ func TestCorruptedInstalled(t *testing.T) {
 	corruptedJSON := tempDirPath.Join("installed.json")
 	fileJSON, err := corruptedJSON.Create()
 	require.NoError(t, err)
-	defer fileJSON.Close()
+	t.Cleanup(func() { _ = fileJSON.Close() })
 	_, err = fileJSON.Write([]byte("Hello"))
 	require.NoError(t, err)
 	testTools := New(tempDirPath, &testIndex, func(msg string) { t.Log(msg) }, utilities.MustParseRsaPublicKey([]byte(globals.ArduinoSignaturePubKey)))

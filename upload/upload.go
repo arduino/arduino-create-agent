@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package upload provides functionality for uploading sketches to Arduino boards.
 package upload
 
 import (
@@ -39,11 +40,11 @@ type Extra struct {
 
 // PartiallyResolve replaces some symbols in the commandline with the appropriate values
 // it can return an error when looking a variable in the Locater
-func PartiallyResolve(board, file, platformPath, commandline string, extra Extra, t Locater) (string, error) {
-	commandline = strings.Replace(commandline, "{build.path}", filepath.ToSlash(filepath.Dir(file)), -1)
-	commandline = strings.Replace(commandline, "{build.project_name}", strings.TrimSuffix(filepath.Base(file), filepath.Ext(filepath.Base(file))), -1)
-	commandline = strings.Replace(commandline, "{runtime.platform.path}", filepath.ToSlash(platformPath), -1)
-	commandline = strings.Replace(commandline, "{fqbn}", board, -1)
+func PartiallyResolve(board, file, platformPath, commandline string, t Locater) (string, error) {
+	commandline = strings.ReplaceAll(commandline, "{build.path}", filepath.ToSlash(filepath.Dir(file)))
+	commandline = strings.ReplaceAll(commandline, "{build.project_name}", strings.TrimSuffix(filepath.Base(file), filepath.Ext(filepath.Base(file))))
+	commandline = strings.ReplaceAll(commandline, "{runtime.platform.path}", filepath.ToSlash(platformPath))
+	commandline = strings.ReplaceAll(commandline, "{fqbn}", board)
 
 	// search for runtime variables and replace with values from Locater
 	var runtimeRe = regexp.MustCompile(`\{(.*?)\}`)
@@ -64,13 +65,13 @@ func PartiallyResolve(board, file, platformPath, commandline string, extra Extra
 }
 
 func fixupPort(port, commandline string) string {
-	commandline = strings.Replace(commandline, "{serial.port}", port, -1)
-	commandline = strings.Replace(commandline, "{serial.port.file}", filepath.Base(port), -1)
+	commandline = strings.ReplaceAll(commandline, "{serial.port}", port)
+	commandline = strings.ReplaceAll(commandline, "{serial.port.file}", filepath.Base(port))
 	ports, err := enumerator.GetDetailedPortsList()
 	if err == nil {
 		for _, p := range ports {
 			if p.Name == port {
-				commandline = strings.Replace(commandline, "{serial.port.iserial}", p.SerialNumber, -1)
+				commandline = strings.ReplaceAll(commandline, "{serial.port.iserial}", p.SerialNumber)
 			}
 		}
 	}
@@ -104,7 +105,7 @@ var cmds = map[*exec.Cmd]bool{}
 func Kill() {
 	for cmd := range cmds {
 		if cmd.Process.Pid > 0 {
-			cmd.Process.Kill()
+			_ = cmd.Process.Kill()
 		}
 	}
 }
@@ -129,10 +130,10 @@ func reset(port string, wait bool, l Logger) (string, error) {
 // through the Logger
 func program(binary string, args []string, l Logger) error {
 	// remove quotes form binary command and args
-	binary = strings.Replace(binary, "\"", "", -1)
+	binary = strings.ReplaceAll(binary, "\"", "")
 
 	for i := range args {
-		args[i] = strings.Replace(args[i], "\"", "", -1)
+		args[i] = strings.ReplaceAll(args[i], "\"", "")
 	}
 
 	// find extension
@@ -178,11 +179,17 @@ func program(binary string, args []string, l Logger) error {
 		for stdoutCopy.Scan() {
 			info(l, stdoutCopy.Text())
 		}
+		if err := stdoutCopy.Err(); err != nil {
+			info(l, err)
+		}
 	}()
 
 	go func() {
 		for stderrCopy.Scan() {
 			info(l, stderrCopy.Text())
+		}
+		if err := stderrCopy.Err(); err != nil {
+			info(l, err)
 		}
 	}()
 

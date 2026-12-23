@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+// Package v2 provides the HTTP server implementation for the Arduino Create Agent API version 2.
 package v2
 
 import (
@@ -47,8 +48,8 @@ func Server(directory string, index *index.Resource, pubKey *rsa.PublicKey) http
 	toolssvr.Mount(mux, toolsServer)
 
 	// Mount middlewares
-	handler := middleware.Log(logAdapter)(mux)
-	handler = middleware.RequestID()(handler)
+	handler := middleware.Log(logAdapter)(mux) //nolint:staticcheck // deprecated in favor of OpenTelemetry, still working in Goa v3
+	handler = middleware.RequestID()(handler)  //nolint:staticcheck // deprecated in favor of OpenTelemetry, still working in Goa v3
 
 	return handler
 }
@@ -59,7 +60,7 @@ func Server(directory string, index *index.Resource, pubKey *rsa.PublicKey) http
 func errorHandler(logger *logrus.Logger) func(context.Context, http.ResponseWriter, error) {
 	return func(ctx context.Context, w http.ResponseWriter, err error) {
 		id := ctx.Value(goamiddleware.RequestIDKey).(string)
-		w.Write([]byte("[" + id + "] encoding: " + err.Error()))
+		_, _ = w.Write([]byte("[" + id + "] encoding: " + err.Error()))
 		logger.Printf("[%s] ERROR: %s", id, err.Error())
 	}
 }
