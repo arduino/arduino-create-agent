@@ -254,10 +254,7 @@ func (sp *SerialPortList) getPortByName(portname string) *SpPortItem {
 func (sp *SerialPortList) GetCurrentList() []*SpPortItem {
 	sp.portsLock.Lock()
 	defer sp.portsLock.Unlock()
-
-	ports := make([]*SpPortItem, len(sp.Ports))
-	copy(ports, sp.Ports)
-	return ports
+	return slices.Clone(sp.Ports)
 }
 
 func spErr(err string) {
