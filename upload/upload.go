@@ -90,23 +90,28 @@ type PortListFunc func() []Port
 // It requires the port name, commandline, extra options, a logger, and a function to get
 // the list of available upload ports.
 func Serial(portName, commandline string, extra Extra, l Logger, getPorts PortListFunc) error {
+	uploadPort := Port{
+		Name:       portName,
+		Properties: properties.NewMap(),
+	}
+	// Retrieve the upload port from the list of available ports, or keep the default one if none are found
+	matchingPorts := f.Filter(getPorts(), func(in Port) bool { return in.Name == portName })
+	if len(matchingPorts) > 0 {
+		uploadPort = matchingPorts[0]
+	}
+
 	// some boards needs to be resetted
 	if extra.Use1200bpsTouch {
-		var err error
-		portName, err = reset(portName, extra.WaitForUploadPort, l, getPorts)
+		actualPortName, err := reset(portName, extra.WaitForUploadPort, l, getPorts)
 		if err != nil {
 			return errors.Wrapf(err, "Reset before upload")
 		}
+		if actualPortName != "" {
+			uploadPort.Name = actualPortName
+		}
 	}
 
-	// Retrieve the upload port from the list of available ports
-	matchingPorts := f.Filter(getPorts(), func(in Port) bool { return in.Name == portName })
-	if len(matchingPorts) == 0 {
-		return errors.Errorf("Port %s not found", portName)
-	}
-	port := matchingPorts[0]
-
-	commandline = fixupPort(port, commandline)
+	commandline = fixupPort(uploadPort, commandline)
 
 	z, err := shellwords.Parse(commandline)
 	if err != nil {
