@@ -72,6 +72,9 @@ var ToolPayload = Type("arduino.tool", func() {
 	Description(`A tool is an executable program that can upload sketches. 
 	If url is absent the tool will be searched among the package index installed`)
 	TypeName("ToolPayload")
+	// Goa derives the OpenAPI schema name from the type identifier, ignoring TypeName.
+	// Remove it to keep the names based on the Go types (e.g. InstallRequestBody).
+	RemoveMeta("openapi:typename")
 
 	Attribute("name", String, "The name of the tool", func() {
 		Example("bossac")
@@ -118,6 +121,9 @@ var Tool = ResultType("application/vnd.arduino.tool", func() {
 var Operation = ResultType("application/vnd.arduino.operation", func() {
 	Description("Describes the result of an operation.")
 	TypeName("Operation")
+	// Goa derives the OpenAPI schema name from the type identifier, ignoring TypeName.
+	// Remove it to keep the names based on the Go types (e.g. Operation).
+	RemoveMeta("openapi:typename")
 
 	Attribute("status", String, "The status of the operation", func() {
 		Example("ok")

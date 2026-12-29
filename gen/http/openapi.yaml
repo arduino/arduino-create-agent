@@ -36,7 +36,7 @@ paths:
                 "200":
                     description: OK response.
                     schema:
-                        $ref: '#/definitions/ToolsToolResponseCollection'
+                        $ref: '#/definitions/ToolsToolResponseCollection2'
             schemes:
                 - http
         post:
@@ -180,7 +180,7 @@ definitions:
                 type: string
                 description: The status of the operation
                 example: ok
-        description: InstallResponseBody result type (default view)
+        description: Describes the result of an operation. (default view)
         example:
             status: ok
         required:
@@ -215,7 +215,7 @@ definitions:
                 type: string
                 description: The status of the operation
                 example: ok
-        description: RemoveResponseBody result type (default view)
+        description: Describes the result of an operation. (default view)
         example:
             status: ok
         required:
@@ -225,7 +225,26 @@ definitions:
         type: array
         items:
             $ref: '#/definitions/ToolResponse'
-        description: AvailableResponseBody is the result type for an array of ToolResponse (default view)
+        description: AvailableResponseBody is the result type for an array of Tool (default view)
+        example:
+            - name: bossac
+              packager: arduino
+              version: 1.7.0-arduino3
+            - name: bossac
+              packager: arduino
+              version: 1.7.0-arduino3
+            - name: bossac
+              packager: arduino
+              version: 1.7.0-arduino3
+            - name: bossac
+              packager: arduino
+              version: 1.7.0-arduino3
+    ToolsToolResponseCollection2:
+        title: 'Mediatype identifier: application/vnd.arduino.tool; type=collection; view=default'
+        type: array
+        items:
+            $ref: '#/definitions/ToolResponse'
+        description: InstalledResponseBody is the result type for an array of Tool (default view)
         example:
             - name: bossac
               packager: arduino
