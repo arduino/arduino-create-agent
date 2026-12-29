@@ -1,12 +1,12 @@
 ---
-name: github.com/googollee/go-engine.io/message
-version: v0.0.0-20180829091931-e2f255711dcb
+name: github.com/googollee/go-socket.io/engineio/packet
+version: v1.7.0
 type: go
 summary:
-homepage: https://pkg.go.dev/github.com/googollee/go-engine.io/message
+homepage: https://pkg.go.dev/github.com/googollee/go-socket.io/engineio/packet
 license: bsd-3-clause
 licenses:
-- sources: go-engine.io@v0.0.0-20180829091931-e2f255711dcb/LICENSE
+- sources: go-socket.io@v1.7.0/LICENSE
   text: |-
     Copyright (c) 2014-2014 Googol Lee <i@googol.im>
 
@@ -31,6 +31,7 @@ licenses:
     THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
     (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
     THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-- sources: go-engine.io@v0.0.0-20180829091931-e2f255711dcb/README.md
-  text: The 3-clause BSD License  - see LICENSE for more details
+- sources: engineio/README.md
+  text: The 3-clause BSD License  - see [LICENSE](https://opensource.org/licenses/BSD-3-Clause)
+    for more details
 notices: []
