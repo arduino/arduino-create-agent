@@ -1,11 +1,10 @@
 ---
-name: golang.org/x/net/html/atom
+name: golang.org/x/net/bpf
 version: v0.65.0
 type: go
-summary: 'Package atom provides integer codes (also known as atoms) for a fixed set
-  of frequently occurring HTML strings: tag names and attribute keys such as "p" and
-  "id".'
-homepage: https://pkg.go.dev/golang.org/x/net/html/atom
+summary: Package bpf implements marshaling and unmarshaling of programs for the Berkeley
+  Packet Filter virtual machine, and provides a Go implementation of the virtual machine.
+homepage: https://pkg.go.dev/golang.org/x/net/bpf
 license: bsd-3-clause
 licenses:
 - sources: net@v0.65.0/LICENSE

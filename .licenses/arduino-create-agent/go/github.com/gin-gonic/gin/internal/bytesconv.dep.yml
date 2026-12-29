@@ -1,16 +1,16 @@
 ---
 name: github.com/gin-gonic/gin/internal/bytesconv
-version: v1.10.0
+version: v1.13.0
 type: go
 summary:
 homepage: https://pkg.go.dev/github.com/gin-gonic/gin/internal/bytesconv
 license: mit
 licenses:
-- sources: gin@v1.10.0/LICENSE
+- sources: gin@v1.13.0/LICENSE
   text: |
     The MIT License (MIT)
 
-    Copyright (c) 2014 Manuel Martínez-Almeida
+    Copyright (c) 2014-present Manuel Martínez-Almeida
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal

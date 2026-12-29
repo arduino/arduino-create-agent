@@ -1,6 +1,6 @@
 ---
 name: github.com/gin-contrib/sse
-version: v0.1.0
+version: v1.1.1
 type: go
 summary:
 homepage: https://pkg.go.dev/github.com/gin-contrib/sse
