@@ -3,7 +3,7 @@ module github.com/arduino/arduino-create-agent
 go 1.27.4
 
 require (
-	fyne.io/systray v1.10.0
+	fyne.io/systray v1.12.2
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/arduino/go-paths-helper v1.14.0
 	github.com/arduino/go-serial-utils v0.1.4
@@ -14,13 +14,13 @@ require (
 	github.com/gin-gonic/gin v1.13.0
 	github.com/go-ini/ini v1.67.0
 	github.com/googollee/go-socket.io v1.7.0
-	github.com/mattn/go-shellwords v1.0.12
+	github.com/mattn/go-shellwords v1.0.18
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/pkg/errors v0.9.1
 	github.com/sirupsen/logrus v1.10.2
 	github.com/skratchdot/open-golang v0.0.0-20200116055534-eef842397966
 	github.com/stretchr/testify v1.12.1
-	github.com/xrash/smetrics v0.0.0-20170218160415-a3153f7040e9
+	github.com/xrash/smetrics v0.0.0-20261013231157-39c47d93efba
 	go.bug.st/f v0.5.0
 	go.bug.st/serial v1.8.0
 	goa.design/goa/v3 v3.38.0
@@ -116,7 +116,7 @@ require (
 	github.com/go-task/template v0.2.0 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/godbus/dbus/v5 v5.0.4 // indirect
+	github.com/godbus/dbus/v5 v5.1.0 // indirect
 	github.com/gofrs/uuid v4.0.0+incompatible // indirect
 	github.com/gohugoio/hashstructure v1.1.0 // indirect
 	github.com/gomodule/redigo v1.8.4 // indirect
@@ -166,7 +166,6 @@ require (
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.10.0 // indirect
 	github.com/stretchr/objx v0.8.0 // indirect
-	github.com/tevino/abool v1.2.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go v1.1.6 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
