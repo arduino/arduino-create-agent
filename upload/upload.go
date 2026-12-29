@@ -138,6 +138,12 @@ func Kill() {
 func reset(port string, wait bool, l Logger, getPorts PortListFunc) (string, error) {
 	info(l, "Restarting in bootloader mode")
 
+	var cb = &serialutils.ResetProgressCallbacks{
+		TouchingPort:        func(port string) { debug(l, "RESET: 1200bps touch on "+port) },
+		WaitingForNewSerial: func() { debug(l, "RESET: Waiting for new serial port") },
+		BootloaderPortFound: func(port string) { debug(l, "RESET: Bootloader port found "+port) },
+		Debug:               func(msg string) { debug(l, "RESET: "+msg) },
+	}
 	portsMapper := func() (map[string]bool, error) {
 		res := map[string]bool{}
 		for _, port := range getPorts() {
@@ -145,7 +151,7 @@ func reset(port string, wait bool, l Logger, getPorts PortListFunc) (string, err
 		}
 		return res, nil
 	}
-	newPort, err := serialutils.Reset(port, wait, false, portsMapper, nil) // TODO use callbacks to print reset progress
+	newPort, err := serialutils.Reset(port, wait, false, portsMapper, cb)
 	if err != nil {
 		info(l, err)
 		return "", err
