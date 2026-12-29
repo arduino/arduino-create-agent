@@ -1,6 +1,6 @@
 ---
 name: fyne.io/systray
-version: v1.10.0
+version: v1.12.2
 type: go
 summary: Package systray is a cross-platform Go library to place an icon and menu
   in the notification area.

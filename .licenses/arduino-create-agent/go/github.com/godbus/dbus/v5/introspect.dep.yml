@@ -1,13 +1,13 @@
 ---
 name: github.com/godbus/dbus/v5/introspect
-version: v5.0.4
+version: v5.1.0
 type: go
 summary: Package introspect provides some utilities for dealing with the DBus introspection
   format.
 homepage: https://pkg.go.dev/github.com/godbus/dbus/v5/introspect
 license: bsd-2-clause
 licenses:
-- sources: v5@v5.0.4/LICENSE
+- sources: v5@v5.1.0/LICENSE
   text: |
     Copyright (c) 2013, Georg Reinke (<guelfey at gmail dot com>), Google
     All rights reserved.
@@ -34,7 +34,7 @@ licenses:
     LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-- sources: v5@v5.0.4/README.markdown
+- sources: v5@v5.1.0/README.md
   text: |-
     go.dbus is available under the Simplified BSD License; see LICENSE for the full
     text.
