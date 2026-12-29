@@ -1,10 +1,10 @@
 ---
-name: golang.org/x/net/proxy
+name: golang.org/x/net/internal/iana
 version: v0.65.0
 type: go
-summary: Package proxy provides support for a variety of protocols to proxy network
-  data.
-homepage: https://pkg.go.dev/golang.org/x/net/proxy
+summary: Package iana provides protocol number resources managed by the Internet Assigned
+  Numbers Authority (IANA).
+homepage: https://pkg.go.dev/golang.org/x/net/internal/iana
 license: bsd-3-clause
 licenses:
 - sources: net@v0.65.0/LICENSE

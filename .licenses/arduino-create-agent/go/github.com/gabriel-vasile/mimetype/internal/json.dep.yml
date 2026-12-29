@@ -1,16 +1,16 @@
 ---
 name: github.com/gabriel-vasile/mimetype/internal/json
-version: v1.4.3
+version: v1.4.13
 type: go
-summary: Package json provides a JSON value parser state machine.
+summary:
 homepage: https://pkg.go.dev/github.com/gabriel-vasile/mimetype/internal/json
 license: mit
 licenses:
-- sources: mimetype@v1.4.3/LICENSE
+- sources: mimetype@v1.4.13/LICENSE
   text: |
     MIT License
 
-    Copyright (c) 2018-2020 Gabriel Vasile
+    Copyright (c) 2018 Gabriel Vasile
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal

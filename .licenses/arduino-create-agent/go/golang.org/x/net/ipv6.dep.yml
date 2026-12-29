@@ -1,9 +1,10 @@
 ---
-name: golang.org/x/net/internal/socks
+name: golang.org/x/net/ipv6
 version: v0.65.0
 type: go
-summary: Package socks provides a SOCKS version 5 client implementation.
-homepage: https://pkg.go.dev/golang.org/x/net/internal/socks
+summary: Package ipv6 implements IP-level socket options for the Internet Protocol
+  version 6.
+homepage: https://pkg.go.dev/golang.org/x/net/ipv6
 license: bsd-3-clause
 licenses:
 - sources: net@v0.65.0/LICENSE

@@ -1,9 +1,10 @@
 ---
-name: golang.org/x/net/html
+name: golang.org/x/net/ipv4
 version: v0.65.0
 type: go
-summary: Package html implements an HTML5-compliant tokenizer and parser.
-homepage: https://pkg.go.dev/golang.org/x/net/html
+summary: Package ipv4 implements IP-level socket options for the Internet Protocol
+  version 4.
+homepage: https://pkg.go.dev/golang.org/x/net/ipv4
 license: bsd-3-clause
 licenses:
 - sources: net@v0.65.0/LICENSE
