@@ -25,10 +25,11 @@ import (
 	"strings"
 
 	"github.com/arduino/arduino-create-agent/utilities"
+	"github.com/arduino/go-properties-orderedmap"
 	serialutils "github.com/arduino/go-serial-utils"
 	shellwords "github.com/mattn/go-shellwords"
 	"github.com/pkg/errors"
-	"go.bug.st/serial/enumerator"
+	"go.bug.st/f"
 )
 
 // Extra contains some options used during the upload
@@ -64,32 +65,53 @@ func PartiallyResolve(board, file, platformPath, commandline string, t Locater) 
 	return commandline, nil
 }
 
-func fixupPort(port, commandline string) string {
-	commandline = strings.ReplaceAll(commandline, "{serial.port}", port)
-	commandline = strings.ReplaceAll(commandline, "{serial.port.file}", filepath.Base(port))
-	ports, err := enumerator.GetDetailedPortsList()
-	if err == nil {
-		for _, p := range ports {
-			if p.Name == port {
-				commandline = strings.ReplaceAll(commandline, "{serial.port.iserial}", p.SerialNumber)
-			}
-		}
+func fixupPort(port Port, commandline string) string {
+	commandline = strings.ReplaceAll(commandline, "{serial.port}", port.Name)
+	commandline = strings.ReplaceAll(commandline, "{serial.port.file}", filepath.Base(port.Name))
+	if iSerial, ok := port.Properties.GetOk("serial"); ok {
+		commandline = strings.ReplaceAll(commandline, "{serial.port.iserial}", iSerial)
+	}
+	for key, value := range port.Properties.IterMap() {
+		commandline = strings.ReplaceAll(commandline, "{upload.port.properties."+key+"}", value)
 	}
 	return commandline
 }
 
-// Serial performs a serial upload
-func Serial(port, commandline string, extra Extra, l Logger) error {
+// Port represents a serial upload port with its properties
+type Port struct {
+	Name       string
+	Properties *properties.Map
+}
+
+// PortListFunc defines a function that returns the list of available upload ports
+type PortListFunc func() []Port
+
+// Serial performs a serial upload.
+// It requires the port name, commandline, extra options, a logger, and a function to get
+// the list of available upload ports.
+func Serial(portName, commandline string, extra Extra, l Logger, getPorts PortListFunc) error {
+	uploadPort := Port{
+		Name:       portName,
+		Properties: properties.NewMap(),
+	}
+	// Retrieve the upload port from the list of available ports, or keep the default one if none are found
+	matchingPorts := f.Filter(getPorts(), func(in Port) bool { return in.Name == portName })
+	if len(matchingPorts) > 0 {
+		uploadPort = matchingPorts[0]
+	}
+
 	// some boards needs to be resetted
 	if extra.Use1200bpsTouch {
-		var err error
-		port, err = reset(port, extra.WaitForUploadPort, l)
+		actualPortName, err := reset(portName, extra.WaitForUploadPort, l, getPorts)
 		if err != nil {
 			return errors.Wrapf(err, "Reset before upload")
 		}
+		if actualPortName != "" {
+			uploadPort.Name = actualPortName
+		}
 	}
 
-	commandline = fixupPort(port, commandline)
+	commandline = fixupPort(uploadPort, commandline)
 
 	z, err := shellwords.Parse(commandline)
 	if err != nil {
@@ -113,9 +135,23 @@ func Kill() {
 // reset wraps arduino-cli's serialutils
 // it opens the port at 1200bps. It returns the new port name (which could change
 // sometimes) and an error (usually because the port listing failed)
-func reset(port string, wait bool, l Logger) (string, error) {
+func reset(port string, wait bool, l Logger, getPorts PortListFunc) (string, error) {
 	info(l, "Restarting in bootloader mode")
-	newPort, err := serialutils.Reset(port, wait, false, nil, nil) // TODO use callbacks to print reset progress
+
+	var cb = &serialutils.ResetProgressCallbacks{
+		TouchingPort:        func(port string) { debug(l, "RESET: 1200bps touch on "+port) },
+		WaitingForNewSerial: func() { debug(l, "RESET: Waiting for new serial port") },
+		BootloaderPortFound: func(port string) { debug(l, "RESET: Bootloader port found "+port) },
+		Debug:               func(msg string) { debug(l, "RESET: "+msg) },
+	}
+	portsMapper := func() (map[string]bool, error) {
+		res := map[string]bool{}
+		for _, port := range getPorts() {
+			res[port.Name] = true
+		}
+		return res, nil
+	}
+	newPort, err := serialutils.Reset(port, wait, false, portsMapper, cb)
 	if err != nil {
 		info(l, err)
 		return "", err

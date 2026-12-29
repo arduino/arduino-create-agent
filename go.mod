@@ -6,6 +6,7 @@ require (
 	fyne.io/systray v1.10.0
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/arduino/go-paths-helper v1.14.0
+	github.com/arduino/go-properties-orderedmap v1.9.1
 	github.com/arduino/go-serial-utils v0.1.4
 	github.com/arduino/pluggable-discovery-protocol-handler/v2 v2.2.4
 	github.com/blang/semver v3.5.1+incompatible
@@ -54,7 +55,6 @@ require (
 	github.com/alecthomas/participle/v2 v2.1.4 // indirect
 	github.com/apparentlymart/go-textseg/v15 v15.0.0 // indirect
 	github.com/apparentlymart/go-textseg/v17 v17.0.1 // indirect
-	github.com/arduino/go-properties-orderedmap v1.9.1 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.49.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29 // indirect

@@ -32,6 +32,7 @@ import (
 	"github.com/gin-gonic/gin"
 	socketio "github.com/googollee/go-socket.io"
 	log "github.com/sirupsen/logrus"
+	"go.bug.st/f"
 )
 
 type connection struct {
@@ -168,21 +169,29 @@ func uploadHandler(pubKey *rsa.PublicKey) func(*gin.Context) {
 				return
 			}
 
-			l := PLogger{Verbose: true}
-
 			// Upload
 			if data.Extra.Network {
-				err = errors.New("network upload is not supported anymore, pease use OTA instead")
-			} else {
-				send(map[string]string{uploadStatusStr: "Starting", "Cmd": "Serial"})
-				err = upload.Serial(data.Port, commandline, data.Extra, l)
-			}
-
-			// Handle result
-			if err != nil {
+				err := errors.New("network upload is not supported anymore, pease use OTA instead")
 				send(map[string]string{uploadStatusStr: "Error", "Msg": err.Error()})
 				return
 			}
+
+			send(map[string]string{uploadStatusStr: "Starting", "Cmd": "Serial"})
+			l := PLogger{Verbose: true}
+			serialPortsAsUploadPorts := func() []upload.Port {
+				return f.Map(serialPorts.GetCurrentList(), func(in *SpPortItem) upload.Port {
+					return upload.Port{
+						Name:       in.Name,
+						Properties: in.Properties,
+					}
+				})
+			}
+			if err := upload.Serial(data.Port, commandline, data.Extra, l, serialPortsAsUploadPorts); err != nil {
+				send(map[string]string{uploadStatusStr: "Error", "Msg": err.Error()})
+				return
+			}
+
+			// Handle result
 			send(map[string]string{uploadStatusStr: "Done", "Flash": "Ok"})
 		}()
 
