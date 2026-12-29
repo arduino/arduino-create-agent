@@ -31,12 +31,16 @@ import (
 	"github.com/arduino/arduino-create-agent/utilities"
 	"github.com/gin-gonic/gin"
 	socketio "github.com/googollee/go-socket.io"
+	"github.com/googollee/go-socket.io/engineio"
+	"github.com/googollee/go-socket.io/engineio/transport"
+	"github.com/googollee/go-socket.io/engineio/transport/polling"
+	"github.com/googollee/go-socket.io/engineio/transport/websocket"
 	log "github.com/sirupsen/logrus"
 )
 
 type connection struct {
 	// The websocket connection.
-	ws socketio.Socket
+	ws socketio.Conn
 
 	// Buffered channel of outbound messages.
 	send chan []byte
@@ -44,10 +48,9 @@ type connection struct {
 
 func (c *connection) writer() {
 	for message := range c.send {
-		err := c.ws.Emit("message", string(message))
-		if err != nil {
-			break
-		}
+		// Emit returns immediately if the connection has been closed. The loop
+		// terminates when the hub unregisters the connection and closes c.send.
+		c.ws.Emit("message", string(message))
 	}
 }
 
@@ -215,30 +218,42 @@ func send(args map[string]string) {
 }
 
 func wsHandler() *WsServer {
-	server, err := socketio.NewServer(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	_ = server.On("connection", func(so socketio.Socket) {
-		c := &connection{send: make(chan []byte, 256*10), ws: so}
-		h.register <- c
-		_ = so.On("command", func(message string) {
-			h.broadcast <- []byte(message)
-		})
-
-		_ = so.On("disconnection", func() {
-			h.unregister <- c
-		})
-		go c.writer()
+	// The websocket transport only allows same-origin requests by default, but the
+	// agent is meant to be used from other origins (e.g. https://create.arduino.cc).
+	// The Origin header is already validated by the CORS middleware, that rejects the
+	// request before it gets here, so there is no need to check it again.
+	allowAllOrigins := func(*http.Request) bool { return true }
+	server := socketio.NewServer(&engineio.Options{
+		Transports: []transport.Transport{
+			polling.Default,
+			&websocket.Transport{CheckOrigin: allowAllOrigins},
+		},
 	})
-	_ = server.On("error", func(_ socketio.Socket, err error) {
+
+	server.OnConnect("/", func(so socketio.Conn) error {
+		c := &connection{send: make(chan []byte, 256*10), ws: so}
+		so.SetContext(c)
+		h.register <- c
+		go c.writer()
+		return nil
+	})
+	server.OnEvent("/", "command", func(_ socketio.Conn, message string) {
+		h.broadcast <- []byte(message)
+	})
+	server.OnDisconnect("/", func(so socketio.Conn, _ string) {
+		if c, ok := so.Context().(*connection); ok {
+			h.unregister <- c
+		}
+	})
+	server.OnError("/", func(_ socketio.Conn, err error) {
 		log.Println("error:", err)
 	})
 
-	wrapper := WsServer{
-		Server: server,
-	}
+	go func() {
+		if err := server.Serve(); err != nil {
+			log.Println("socket.io server error:", err)
+		}
+	}()
 
-	return &wrapper
+	return &WsServer{Server: server}
 }

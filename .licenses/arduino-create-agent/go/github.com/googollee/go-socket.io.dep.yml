@@ -1,8 +1,8 @@
 ---
 name: github.com/googollee/go-socket.io
-version: v0.0.0-20181101151912-c8aeb1ed9b49
+version: v1.7.0
 type: go
-summary: go-socket.io is a server implementation of socket.io in golang.
+summary:
 homepage: https://pkg.go.dev/github.com/googollee/go-socket.io
 license: bsd-3-clause
 licenses:
@@ -32,5 +32,6 @@ licenses:
     (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
     THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - sources: README.md
-  text: The 3-clause BSD License  - see LICENSE for more details
+  text: The 3-clause BSD License  - see [LICENSE](https://opensource.org/licenses/BSD-3-Clause)
+    for more details
 notices: []
